@@ -68,6 +68,37 @@ interface AccountFormState {
   syncIntervalMinutes: number;
 }
 
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+        checked
+          ? "bg-[#123D35] dark:bg-[#00F5A0]"
+          : "bg-[var(--border-strong)]"
+      }`}
+    >
+      <span
+        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white dark:bg-[#080C0B] transition-transform ${
+          checked ? "translate-x-4.5" : "translate-x-1"
+        }`}
+      />
+    </button>
+  );
+}
+
 export function SettingsModal({
   open,
   initialTab = "general",
@@ -89,7 +120,6 @@ export function SettingsModal({
   const [loadingAccounts, setLoadingAccounts] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Account Add/Edit sub-modal
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [form, setForm] = useState<AccountFormState>({
     emailAddress: "",
@@ -128,6 +158,15 @@ export function SettingsModal({
       setPrefs(preferences);
     }
   }, [open, initialTab, preferences]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !accountModalOpen) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, accountModalOpen, onClose]);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -431,116 +470,142 @@ export function SettingsModal({
 
   if (!open) return null;
 
-  const tabs: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
-    { id: "general", label: "General Preferences", icon: <Sliders className="w-4 h-4" /> },
-    { id: "accounts", label: "Email Accounts", icon: <Mail className="w-4 h-4" /> },
-    { id: "appearance", label: "Appearance", icon: <Palette className="w-4 h-4" /> },
-    { id: "sync", label: "Synchronization", icon: <RefreshCw className="w-4 h-4" /> },
-    { id: "security", label: "Security", icon: <Shield className="w-4 h-4" /> },
-    { id: "about", label: "Application Info", icon: <Info className="w-4 h-4" /> },
+  const navGroups: Array<{
+    heading: string;
+    items: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }>;
+  }> = [
+    {
+      heading: "Settings",
+      items: [
+        { id: "general", label: "General", icon: <Sliders className="w-4 h-4" /> },
+        { id: "appearance", label: "Appearance", icon: <Palette className="w-4 h-4" /> },
+      ],
+    },
+    {
+      heading: "Mailboxes",
+      items: [
+        { id: "accounts", label: "Email Accounts", icon: <Mail className="w-4 h-4" /> },
+        { id: "sync", label: "Synchronization", icon: <RefreshCw className="w-4 h-4" /> },
+      ],
+    },
+    {
+      heading: "System",
+      items: [
+        { id: "security", label: "Security", icon: <Shield className="w-4 h-4" /> },
+        { id: "about", label: "Application Info", icon: <Info className="w-4 h-4" /> },
+      ],
+    },
   ];
 
+  const tabTitles: Record<SettingsTab, string> = {
+    general: "General",
+    accounts: "Email Accounts",
+    appearance: "Appearance",
+    sync: "Synchronization",
+    security: "Security",
+    about: "Application Info",
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4">
-      <div className="w-full sm:max-w-5xl h-full sm:h-[85vh] flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)] border border-[var(--border-hairline)] sm:rounded-xl shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="h-14 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <h2 className="font-heading font-bold text-base">Workspace Settings</h2>
-            <span className="hidden sm:inline font-mono text-[11px] text-[var(--text-muted)]">
-              {userEmail}
-            </span>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[3px] p-0 sm:p-5"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full sm:max-w-[900px] h-full sm:h-[82vh] sm:max-h-[680px] flex flex-col md:flex-row bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] sm:rounded-2xl shadow-2xl overflow-hidden">
+        {/* Full-Height Left Navigation Sidebar */}
+        <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[var(--border-hairline)] bg-[var(--bg-app)] p-3 md:p-3.5 overflow-x-auto md:overflow-y-auto">
+          <div className="flex md:flex-col gap-4 min-w-max md:min-w-0">
+            {navGroups.map((group) => (
+              <div key={group.heading} className="flex md:flex-col gap-1">
+                <span className="hidden md:block px-2.5 pb-1 text-[11px] font-medium text-[var(--text-muted)]">
+                  {group.heading}
+                </span>
+                {group.items.map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[var(--bg-surface)] dark:bg-[#15221F] text-[var(--text-primary)] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.06)] border border-[var(--border-hairline)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] border border-transparent"
+                      }`}
+                    >
+                      <span className={active ? "text-[#123D35] dark:text-[#00F5A0]" : "text-[var(--text-muted)]"}>
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-            aria-label="Close settings"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        </aside>
 
-        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-          {/* Tabs Sidebar */}
-          <aside className="w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 md:p-3 overflow-x-auto md:overflow-y-auto">
-            <nav className="flex md:flex-col gap-1 min-w-max md:min-w-0">
-              {tabs.map((t) => {
-                const active = activeTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setActiveTab(t.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-semibold"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {t.icon}
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </aside>
+        {/* Right Content Pane */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[var(--bg-surface)]">
+          {/* Clean Top Title + Circular Close Button */}
+          <div className="px-6 pt-5 pb-3 flex items-center justify-between shrink-0">
+            <h2 className="font-heading font-bold text-lg tracking-tight text-[var(--text-primary)]">
+              {tabTitles[activeTab]}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--bg-app)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+              aria-label="Close settings"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
-          {/* Content Area */}
-          <main className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+          {/* Scrollable Tab Body */}
+          <main className="flex-1 overflow-y-auto px-6 pb-6 space-y-5">
             {/* 1. GENERAL */}
             {activeTab === "general" && (
-              <section className="space-y-4 max-w-2xl">
-                <div>
-                  <h3 className="font-heading font-bold text-lg">General Preferences</h3>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Configure your default sending identity, signature, and workspace density.
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                    Identity &amp; Workspace
                   </p>
-                </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium mb-1.5">Default Sending Account</label>
-                    <select
-                      value={prefs.defaultAccountId ?? ""}
-                      onChange={(e) =>
-                        savePreferences({
-                          defaultAccountId: e.target.value ? Number(e.target.value) : null,
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
-                    >
-                      <option value="">Use account marked as Default</option>
-                      {accounts.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.displayName} &lt;{a.emailAddress}&gt;
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium mb-1.5">Default Signature</label>
-                    <textarea
-                      rows={4}
-                      value={prefs.defaultSignature}
-                      onChange={(e) => setPrefs({ ...prefs, defaultSignature: e.target.value })}
-                      onBlur={() => savePreferences({ defaultSignature: prefs.defaultSignature })}
-                      placeholder={"Best regards,\nArche Technologies"}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium mb-1.5">Time Zone</label>
-                      <input
-                        type="text"
-                        value={prefs.timezone}
-                        onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })}
-                        onBlur={() => savePreferences({ timezone: prefs.timezone })}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm font-mono"
-                      />
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)]">
+                    <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold">Default sending account</p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                          Choose which mailbox is selected when composing new emails
+                        </p>
+                      </div>
+                      <select
+                        value={prefs.defaultAccountId ?? ""}
+                        onChange={(e) =>
+                          savePreferences({
+                            defaultAccountId: e.target.value ? Number(e.target.value) : null,
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs max-w-[210px]"
+                      >
+                        <option value="">Account marked Default</option>
+                        {accounts.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.emailAddress}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1.5">Message Density</label>
+
+                    <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold">Message density</p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                          Adjust vertical spacing in the Unified Inbox list
+                        </p>
+                      </div>
                       <select
                         value={prefs.density}
                         onChange={(e) =>
@@ -548,35 +613,73 @@ export function SettingsModal({
                             density: e.target.value as UserPreferences["density"],
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                       >
                         <option value="compact">Compact</option>
                         <option value="comfortable">Comfortable</option>
                         <option value="spacious">Spacious</option>
                       </select>
                     </div>
+
+                    <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold">Time zone</p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                          Used for message timestamps and sync schedules
+                        </p>
+                      </div>
+                      <input
+                        type="text"
+                        value={prefs.timezone}
+                        onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })}
+                        onBlur={() => savePreferences({ timezone: prefs.timezone })}
+                        className="w-36 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-right"
+                      />
+                    </div>
                   </div>
                 </div>
-              </section>
+
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                    Signature
+                  </p>
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold">Default email signature</p>
+                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        Auto-saved on blur
+                      </span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={prefs.defaultSignature}
+                      onChange={(e) => setPrefs({ ...prefs, defaultSignature: e.target.value })}
+                      onBlur={() => savePreferences({ defaultSignature: prefs.defaultSignature })}
+                      placeholder={"Best regards,\nArche Technologies"}
+                      className="w-full px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* 2. EMAIL ACCOUNTS */}
             {activeTab === "accounts" && (
-              <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 px-4 py-3.5 flex items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-heading font-bold text-lg">Email Accounts</h3>
-                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      Configure multiple Namecheap or custom IMAP/SMTP mailboxes. Credentials are encrypted with AES-256-GCM.
+                    <p className="text-xs font-semibold">Connected Mailboxes</p>
+                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Add Namecheap or custom IMAP/SMTP accounts. Passwords are AES-256-GCM encrypted.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={openAddAccountModal}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#123D35] hover:bg-[#0D2E28] text-white dark:bg-[#00F5A0] dark:hover:bg-[#00D68B] dark:text-[#080C0B] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#123D35] hover:bg-[#0D2E28] text-white dark:bg-[#00F5A0] dark:hover:bg-[#00D68B] dark:text-[#080C0B] shrink-0 cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Email Account</span>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Account</span>
                   </button>
                 </div>
 
@@ -585,26 +688,26 @@ export function SettingsModal({
                     Loading configured accounts…
                   </div>
                 ) : accounts.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center space-y-3">
-                    <Server className="w-8 h-8 mx-auto text-[var(--text-muted)]" />
+                  <div className="rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-app)]/40 p-8 text-center space-y-2.5">
+                    <Server className="w-7 h-7 mx-auto text-[var(--text-muted)]" />
                     <p className="font-heading font-semibold text-sm">No email accounts configured</p>
                     <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
-                      Add your existing Namecheap mailboxes (e.g. hello@archetechnologies.online) using IMAP {defaultImapHost}:{defaultImapPort} and SMTP {defaultSmtpHost}:{defaultSmtpPort}.
+                      Add your Namecheap mailboxes using IMAP {defaultImapHost}:{defaultImapPort} and SMTP {defaultSmtpHost}:{defaultSmtpPort}.
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)]">
                     {accounts.map((acc) => (
                       <div
                         key={acc.id}
-                        className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-heading font-bold text-sm text-[var(--text-primary)]">
+                            <span className="text-xs font-semibold text-[var(--text-primary)]">
                               {acc.displayName}
                             </span>
-                            <span className="font-mono text-xs text-[var(--text-secondary)]">
+                            <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                               &lt;{acc.emailAddress}&gt;
                             </span>
                             {acc.isDefault && (
@@ -618,49 +721,38 @@ export function SettingsModal({
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--text-muted)]">
-                            <span>
-                              IMAP: {acc.imapHost}:{acc.imapPort} ({acc.imapSecurity.toUpperCase()})
-                            </span>
-                            <span>
-                              SMTP: {acc.smtpHost}:{acc.smtpPort} ({acc.smtpSecurity.toUpperCase()})
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-[11px]">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                            <span>IMAP {acc.imapHost}:{acc.imapPort}</span>
+                            <span>SMTP {acc.smtpHost}:{acc.smtpPort}</span>
                             {acc.lastSyncStatus === "ok" && (
                               <span className="inline-flex items-center gap-1 text-[#123D35] dark:text-[#00F5A0]">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Last synced:{" "}
-                                {acc.lastSyncAt
-                                  ? new Date(acc.lastSyncAt).toLocaleString()
-                                  : "Never"}
+                                <CheckCircle2 className="w-3 h-3" />
+                                {acc.lastSyncAt ? new Date(acc.lastSyncAt).toLocaleString() : "Synced"}
                               </span>
                             )}
                             {acc.lastSyncStatus === "error" && (
                               <span className="inline-flex items-center gap-1 text-red-500">
-                                <XCircle className="w-3.5 h-3.5" />
+                                <XCircle className="w-3 h-3" />
                                 {acc.lastSyncError || "Sync error"}
                               </span>
                             )}
-                            {acc.lastSyncStatus === "idle" && (
-                              <span className="text-[var(--text-muted)]">Not synced yet</span>
-                            )}
                           </div>
                         </div>
+
                         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={() => handleTestConnection("both", acc.id)}
                             disabled={testingConn !== null}
-                            className="px-2.5 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[11px] font-medium cursor-pointer"
                           >
-                            Test IMAP/SMTP
+                            Test
                           </button>
                           {!acc.isDefault && (
                             <button
                               type="button"
                               onClick={() => handleSetDefault(acc)}
-                              className="p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
                               title="Set as default"
                             >
                               <Star className="w-3.5 h-3.5" />
@@ -669,7 +761,7 @@ export function SettingsModal({
                           <button
                             type="button"
                             onClick={() => handleToggleEnabled(acc)}
-                            className={`p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] cursor-pointer ${
+                            className={`p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] cursor-pointer ${
                               acc.isEnabled
                                 ? "text-[#123D35] dark:text-[#00F5A0]"
                                 : "text-[var(--text-muted)]"
@@ -681,7 +773,7 @@ export function SettingsModal({
                           <button
                             type="button"
                             onClick={() => openEditAccountModal(acc)}
-                            className="p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
                             title="Edit account"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -689,7 +781,7 @@ export function SettingsModal({
                           <button
                             type="button"
                             onClick={() => handleDeleteAccount(acc)}
-                            className="p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-500 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-500 cursor-pointer"
                             title="Remove account"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -699,24 +791,21 @@ export function SettingsModal({
                     ))}
                   </div>
                 )}
-              </section>
+              </div>
             )}
 
             {/* 3. APPEARANCE */}
             {activeTab === "appearance" && (
-              <section className="space-y-4 max-w-2xl">
-                <div>
-                  <h3 className="font-heading font-bold text-lg">Appearance</h3>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Choose between Cool White light mode, Obsidian Ink dark mode, or match your system.
-                  </p>
-                </div>
+              <div className="space-y-2">
+                <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                  Interface Theme
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(
                     [
-                      { id: "light", label: "Light Mode", icon: <Sun className="w-4 h-4" /> },
-                      { id: "dark", label: "Dark Mode", icon: <Moon className="w-4 h-4" /> },
-                      { id: "system", label: "System Theme", icon: <Monitor className="w-4 h-4" /> },
+                      { id: "light", label: "Light Mode", desc: "Cool White surface", icon: <Sun className="w-4 h-4" /> },
+                      { id: "dark", label: "Dark Mode", desc: "Obsidian Ink surface", icon: <Moon className="w-4 h-4" /> },
+                      { id: "system", label: "System", desc: "Match OS preference", icon: <Monitor className="w-4 h-4" /> },
                     ] as const
                   ).map((item) => {
                     const active = prefs.theme === item.id;
@@ -725,125 +814,138 @@ export function SettingsModal({
                         key={item.id}
                         type="button"
                         onClick={() => savePreferences({ theme: item.id })}
-                        className={`flex items-center gap-2.5 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                        className={`flex items-start gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                           active
-                            ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-semibold"
-                            : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                            ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0]"
+                            : "border-[var(--border-hairline)] bg-[var(--bg-app)]/60 text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
                         }`}
                       >
-                        {item.icon}
-                        <span className="text-xs">{item.label}</span>
+                        <div className="mt-0.5">{item.icon}</div>
+                        <div>
+                          <p className="text-xs font-semibold">{item.label}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{item.desc}</p>
+                        </div>
                       </button>
                     );
                   })}
                 </div>
-              </section>
+              </div>
             )}
 
             {/* 4. SYNCHRONIZATION */}
             {activeTab === "sync" && (
-              <section className="space-y-4 max-w-2xl">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-heading font-bold text-lg">Synchronization</h3>
-                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      Incremental UID-based IMAP sync paired with a 5-minute cPanel cron schedule.
-                    </p>
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)]">
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold">Sync all enabled mailboxes</p>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        Incremental UID-based IMAP sync (plus 5-minute cPanel cron schedule)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSync()}
+                      disabled={syncingId !== null}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium cursor-pointer disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${syncingId === "all" ? "animate-spin" : ""}`} />
+                      <span>Sync Now</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSync()}
-                    disabled={syncingId !== null}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] cursor-pointer disabled:opacity-60"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${syncingId === "all" ? "animate-spin" : ""}`} />
-                    <span>Sync All Now</span>
-                  </button>
-                </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium mb-1.5">
-                      Default Synchronization Interval (minutes)
-                    </label>
+
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold">Synchronization interval</p>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        Minimum 5 minutes on Namecheap Stellar shared hosting
+                      </p>
+                    </div>
                     <select
                       value={prefs.syncIntervalMinutes}
                       onChange={(e) =>
                         savePreferences({ syncIntervalMinutes: Number(e.target.value) })
                       }
-                      className="w-full sm:w-64 px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
+                      className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                     >
-                      <option value={5}>Every 5 minutes (Recommended)</option>
-                      <option value={10}>Every 10 minutes</option>
-                      <option value={15}>Every 15 minutes</option>
-                      <option value={30}>Every 30 minutes</option>
+                      <option value={5}>Every 5 min</option>
+                      <option value={10}>Every 10 min</option>
+                      <option value={15}>Every 15 min</option>
+                      <option value={30}>Every 30 min</option>
                       <option value={60}>Hourly</option>
                     </select>
                   </div>
-                  <div className="divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] pt-2">
-                    {accounts.map((acc) => (
-                      <div key={acc.id} className="py-3 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold truncate">{acc.emailAddress}</p>
-                          <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                            {acc.lastSyncAt
-                              ? `Last sync: ${new Date(acc.lastSyncAt).toLocaleString()}`
-                              : "Never synced"}{" "}
-                            · Status: {acc.lastSyncStatus}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleSync(acc.id)}
-                          disabled={syncingId !== null || !acc.isEnabled}
-                          className="px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] text-xs hover:bg-[var(--bg-surface-hover)] cursor-pointer disabled:opacity-50"
-                        >
-                          {syncingId === acc.id ? "Syncing…" : "Sync"}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
                 </div>
-              </section>
+
+                {accounts.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                      Per-Account Status
+                    </p>
+                    <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)]">
+                      {accounts.map((acc) => (
+                        <div key={acc.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold truncate">{acc.emailAddress}</p>
+                            <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                              {acc.lastSyncAt
+                                ? `Last sync: ${new Date(acc.lastSyncAt).toLocaleString()}`
+                                : "Never synced"}{" "}
+                              · {acc.lastSyncStatus}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSync(acc.id)}
+                            disabled={syncingId !== null || !acc.isEnabled}
+                            className="px-2.5 py-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs hover:bg-[var(--bg-surface-hover)] cursor-pointer disabled:opacity-50"
+                          >
+                            {syncingId === acc.id ? "Syncing…" : "Sync"}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* 5. SECURITY */}
             {activeTab === "security" && (
-              <section className="space-y-4 max-w-2xl">
-                <div>
-                  <h3 className="font-heading font-bold text-lg">Security</h3>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Manage workspace authentication, active sessions, and privacy protections.
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                    Privacy &amp; Encryption
                   </p>
-                </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-semibold">Block Remote Images by Default</p>
-                      <p className="text-[11px] text-[var(--text-secondary)]">
-                        Prevents tracking pixels and external IP leaks until you click Load Images.
-                      </p>
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)]">
+                    <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold">Block remote images by default</p>
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                          Prevents tracking pixels until you click Load Images
+                        </p>
+                      </div>
+                      <ToggleSwitch
+                        checked={prefs.blockRemoteImages}
+                        onChange={(next) => savePreferences({ blockRemoteImages: next })}
+                        label="Block remote images"
+                      />
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={prefs.blockRemoteImages}
-                      onChange={(e) => savePreferences({ blockRemoteImages: e.target.checked })}
-                      className="w-4 h-4 accent-[#123D35] dark:accent-[#00F5A0]"
-                    />
-                  </div>
-                  <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
-                    <KeyRound className="w-4 h-4 text-[#123D35] dark:text-[#00F5A0]" />
-                    <span>
-                      Mailbox IMAP/SMTP credentials are encrypted at rest using{" "}
-                      <strong className="font-mono">AES-256-GCM</strong> and never returned to the browser.
-                    </span>
+                    <div className="px-4 py-3 flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
+                      <KeyRound className="w-4 h-4 shrink-0 text-[#123D35] dark:text-[#00F5A0]" />
+                      <span>
+                        Mailbox IMAP/SMTP credentials are encrypted at rest with{" "}
+                        <strong className="font-mono">AES-256-GCM</strong>.
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 <form
                   onSubmit={handleChangePassword}
-                  className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3"
+                  className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 p-4 space-y-3"
                 >
-                  <h4 className="font-heading font-bold text-sm">Change Workspace Password</h4>
+                  <p className="text-xs font-semibold">Change Workspace Password</p>
                   {pwMsg && (
                     <p
                       className={`text-xs ${
@@ -853,14 +955,14 @@ export function SettingsModal({
                       {pwMsg.text}
                     </p>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       type="password"
                       required
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Current password"
-                      className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
+                      className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                     />
                     <input
                       type="password"
@@ -869,20 +971,20 @@ export function SettingsModal({
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="New password (min 10 chars)"
-                      className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] text-sm"
+                      className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] cursor-pointer"
                   >
                     Update Password
                   </button>
                 </form>
 
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-3">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-heading font-bold text-sm">Active Sessions</h4>
+                    <p className="text-xs font-semibold">Active Sessions</p>
                     <button
                       type="button"
                       onClick={async () => {
@@ -890,14 +992,14 @@ export function SettingsModal({
                         loadSessions();
                         showToast("Other sessions revoked");
                       }}
-                      className="text-xs text-red-500 hover:underline cursor-pointer"
+                      className="text-[11px] text-red-500 hover:underline cursor-pointer"
                     >
                       Revoke all others
                     </button>
                   </div>
                   <div className="divide-y divide-[var(--border-hairline)] text-xs">
                     {sessions.map((s) => (
-                      <div key={s.id} className="py-2.5 flex items-center justify-between gap-3">
+                      <div key={s.id} className="py-2 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-mono text-[11px] truncate">
                             {s.ipAddress || "Unknown IP"} {s.isCurrent ? "(Current)" : ""}
@@ -923,37 +1025,29 @@ export function SettingsModal({
                     ))}
                   </div>
                 </div>
-              </section>
+              </div>
             )}
 
             {/* 6. APPLICATION INFO */}
             {activeTab === "about" && (
-              <section className="space-y-4 max-w-2xl">
-                <div>
-                  <h3 className="font-heading font-bold text-lg">Application Information</h3>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Runtime and architectural details for Arche Mailbox.
-                  </p>
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 divide-y divide-[var(--border-hairline)] text-xs">
+                <div className="px-4 py-3 flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Application</span>
+                  <span className="font-mono">Arche Mailbox v1.0.0</span>
                 </div>
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-2.5 text-xs">
-                  <div className="flex justify-between py-1 border-b border-[var(--border-hairline)]">
-                    <span className="text-[var(--text-secondary)]">Application</span>
-                    <span className="font-mono">Arche Mailbox v1.0.0</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[var(--border-hairline)]">
-                    <span className="text-[var(--text-secondary)]">Stack</span>
-                    <span className="font-mono">Next.js 16 · Node.js · MariaDB · ImapFlow · Nodemailer</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[var(--border-hairline)]">
-                    <span className="text-[var(--text-secondary)]">Recommended Mail Host</span>
-                    <span className="font-mono">{defaultImapHost} (IMAP 993 / SMTP 465 SSL)</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-[var(--text-secondary)]">Storage Strategy</span>
-                    <span className="font-mono">Metadata cached in MySQL · Bodies streamed from IMAP</span>
-                  </div>
+                <div className="px-4 py-3 flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Stack</span>
+                  <span className="font-mono">Next.js 16 · Node.js · MariaDB · ImapFlow · Nodemailer</span>
                 </div>
-              </section>
+                <div className="px-4 py-3 flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Recommended Mail Host</span>
+                  <span className="font-mono">{defaultImapHost} (IMAP 993 / SMTP 465 SSL)</span>
+                </div>
+                <div className="px-4 py-3 flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Storage Strategy</span>
+                  <span className="font-mono">Metadata cached in MySQL · Bodies streamed from IMAP</span>
+                </div>
+              </div>
             )}
           </main>
         </div>
@@ -962,7 +1056,7 @@ export function SettingsModal({
       {/* Add / Edit Account Sub-Modal */}
       {accountModalOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-2xl space-y-4">
             <h3 className="font-heading font-bold text-lg">
               {form.id ? "Edit Email Account" : "Add Email Account"}
             </h3>
