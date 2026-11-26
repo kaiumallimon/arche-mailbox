@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Bricolage_Grotesque, Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -62,14 +63,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${bricolageGrotesque.variable} ${instrumentSerif.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
+      <body className="h-full overflow-hidden selection:bg-[#00F5A0] selection:text-[#080C0B]">
+        <Script
+          id="arche-theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem("arche_mail_theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("dark");else document.documentElement.classList.remove("dark");}catch(e){}})();`,
           }}
         />
-      </head>
-      <body className="h-full overflow-hidden selection:bg-[#00F5A0] selection:text-[#080C0B]">
         {children}
       </body>
     </html>
