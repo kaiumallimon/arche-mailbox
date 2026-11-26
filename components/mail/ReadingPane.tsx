@@ -102,6 +102,8 @@ export function ReadingPane({
     padding: 0;
     width: 100%;
     max-width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
     overflow-x: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
@@ -111,6 +113,7 @@ export function ReadingPane({
     overflow-wrap: anywhere;
     word-break: break-word;
   }
+  body { display: flow-root; }
   img { max-width: 100% !important; height: auto !important; }
   table, tbody, thead, tfoot, tr, td, th, div, section, article {
     max-width: 100% !important;
@@ -129,25 +132,20 @@ export function ReadingPane({
 </html>`;
   }, [message?.htmlSanitized]);
 
-  function handleIframeLoad() {
+  function measureIframeHeight() {
     const doc = iframeRef.current?.contentWindow?.document;
-    if (!doc || (!doc.documentElement && !doc.body)) return;
-    const h = Math.max(
-      doc.documentElement?.scrollHeight ?? 0,
-      doc.body?.scrollHeight ?? 0,
-      120
-    );
-    setIframeHeight(h + 16);
+    const body = doc?.body;
+    if (!body) return;
+    const contentHeight = Math.ceil(body.getBoundingClientRect().height);
+    const nextHeight = Math.max(contentHeight + 8, 80);
+    setIframeHeight((prev) => (Math.abs(prev - nextHeight) > 2 ? nextHeight : prev));
   }
 
   useEffect(() => {
-    const el = bodyWrapperRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => {
-      handleIframeLoad();
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+    setIframeHeight(200);
+    const onResize = () => measureIframeHeight();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [message?.id, viewPlain]);
 
   if (loading) {
@@ -350,7 +348,7 @@ export function ReadingPane({
                 title="Email Content"
                 sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 scrolling="no"
-                onLoad={handleIframeLoad}
+                onLoad={measureIframeLoad}
                 srcDoc={iframeSrcDoc}
                 style={{ height: `${iframeHeight}px` }}
                 className="w-full border-0 block overflow-hidden"
