@@ -66,15 +66,15 @@ input:focus, textarea:focus, select:focus {
 /* Subtle hairline square grid background */
 .bg-grid-hairline {
   background-image:
-    linear-gradient(to right, rgba(18, 61, 53, 0.022) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 61, 53, 0.022) 1px, transparent 1px);
+    linear-gradient(to right, rgba(18, 61, 53, 0.012) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 61, 53, 0.012) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .dark .bg-grid-hairline {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.010) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.010) 1px, transparent 1px);
 }
 
 /* Subtle custom scrollbars matching Arche aesthetic */
