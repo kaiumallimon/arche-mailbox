@@ -44,9 +44,14 @@ export async function GET(
     );
 
     const download = req.nextUrl.searchParams.get("download") === "1";
+    const inlineReq = req.nextUrl.searchParams.get("inline") === "1";
     const safeFilename = att.filename.replace(/[\r\n"\\]/g, "_");
+    const isSafeInlineType =
+      (att.contentType.startsWith("image/") && att.contentType !== "image/svg+xml") ||
+      att.contentType === "application/pdf" ||
+      att.contentType === "text/plain";
     const disposition =
-      !download && att.inline && att.contentType.startsWith("image/")
+      !download && isSafeInlineType && (att.inline || inlineReq)
         ? `inline; filename="${safeFilename}"`
         : `attachment; filename="${safeFilename}"`;
 
