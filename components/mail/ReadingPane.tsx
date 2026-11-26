@@ -131,8 +131,12 @@ export function ReadingPane({
 
   function handleIframeLoad() {
     const doc = iframeRef.current?.contentWindow?.document;
-    if (!doc) return;
-    const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 120);
+    if (!doc || (!doc.documentElement && !doc.body)) return;
+    const h = Math.max(
+      doc.documentElement?.scrollHeight ?? 0,
+      doc.body?.scrollHeight ?? 0,
+      120
+    );
     setIframeHeight(h + 16);
   }
 
