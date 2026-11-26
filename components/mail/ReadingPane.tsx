@@ -73,6 +73,7 @@ export function ReadingPane({
   const [iframeHeight, setIframeHeight] = useState<number>(360);
   const [previewAttachment, setPreviewAttachment] = useState<EmailAttachmentMeta | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const bodyWrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setPreviewAttachment(null);
@@ -100,18 +101,27 @@ export function ReadingPane({
     margin: 0;
     padding: 0;
     width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
     line-height: 1.65;
     color: #202522;
     background: transparent;
+    overflow-wrap: anywhere;
     word-break: break-word;
   }
   img { max-width: 100% !important; height: auto !important; }
-  table { max-width: 100% !important; }
-  a { color: #123D35; }
-  pre, code { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; max-width: 100%; }
+  table, tbody, thead, tfoot, tr, td, th, div, section, article {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  table[width], td[width], th[width] {
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  a { color: #123D35; overflow-wrap: anywhere; }
+  pre, code { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; max-width: 100%; overflow-wrap: anywhere; }
   blockquote { border-left: 2px solid #DDE4E0; margin: 10px 0; padding-left: 12px; color: #606A65; }
 </style>
 </head>
@@ -122,9 +132,19 @@ export function ReadingPane({
   function handleIframeLoad() {
     const doc = iframeRef.current?.contentWindow?.document;
     if (!doc) return;
-    const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 180);
+    const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 120);
     setIframeHeight(h + 16);
   }
+
+  useEffect(() => {
+    const el = bodyWrapperRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      handleIframeLoad();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [message?.id, viewPlain]);
 
   if (loading) {
     return (
@@ -320,7 +340,7 @@ export function ReadingPane({
 
           {/* Seamless Email Body */}
           {!viewPlain && message.htmlSanitized ? (
-            <div className="rounded-xl bg-white p-5 sm:p-6">
+            <div ref={bodyWrapperRef} className="w-full rounded-xl bg-white p-4 sm:p-6 overflow-hidden">
               <iframe
                 ref={iframeRef}
                 title="Email Content"
