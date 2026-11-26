@@ -411,10 +411,10 @@ export function Sidebar({
               </div>
               {!collapsed && (
                 <div className="min-w-0 leading-tight">
-                  <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                  <p className="text-body-medium text-[var(--text-primary)] truncate">
                     Arche Mailbox
                   </p>
-                  <p className="font-mono text-[10px] text-[var(--text-muted)] truncate">
+                  <p className="text-caption-1-regular text-[var(--text-muted)] truncate">
                     {userEmail}
                   </p>
                 </div>
@@ -448,10 +448,10 @@ export function Sidebar({
                 </svg>
               </div>
               <div className="min-w-0 leading-tight">
-                <p className="text-xs font-semibold text-text-primary truncate">
+                <p className="text-body-medium text-text-primary truncate">
                   Arche Mailbox
                 </p>
-                <p className="font-mono text-[10px] text-text-tertiary truncate">
+                <p className="text-caption-1-regular text-text-tertiary truncate">
                   {userEmail}
                 </p>
               </div>
@@ -544,7 +544,7 @@ export function Sidebar({
               <span>Sign out</span>
             </DropdownItem>
 
-            <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[10px] font-mono text-text-tertiary">
+            <div className="flex items-center justify-between px-2 pt-2 pb-1 text-caption-1-regular text-text-tertiary">
               <span>Arche Technologies</span>
               <span>v1.0.0</span>
             </div>
