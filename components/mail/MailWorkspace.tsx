@@ -4,15 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Menu,
-  Search,
   RefreshCw,
   Star,
   Paperclip,
   Filter,
-  Sun,
-  Moon,
   Inbox,
-  X,
   Plus,
 } from "lucide-react";
 import { Sidebar, type NavSelection } from "@/components/mail/Sidebar";
@@ -22,7 +18,10 @@ import {
   buildReplyOrForwardInitial,
   type ComposerInitialState,
 } from "@/components/mail/ComposerModal";
-import { ThemeController, applyTheme, type ThemePreference } from "@/components/ThemeController";
+import { ThemeToggle } from "@/components/application/theme/theme-toggle";
+import { SearchField } from "@/components/base/search-field/search-field";
+import { Button } from "@/components/base/buttons/button";
+import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { SettingsModal, type SettingsTab } from "@/components/settings/SettingsModal";
 import type {
   EmailAccountPublic,
@@ -267,17 +266,6 @@ export function MailWorkspace({
     router.refresh();
   }
 
-  function toggleQuickTheme() {
-    const next: ThemePreference = prefs.theme === "dark" ? "light" : "dark";
-    setPrefs((p) => ({ ...p, theme: next }));
-    applyTheme(next);
-    fetch("/api/preferences", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: next }),
-    }).catch(() => {});
-  }
-
   const currentViewTitle =
     selection.type === "folder"
       ? `${selection.folderName}`
@@ -299,9 +287,7 @@ export function MailWorkspace({
         : "py-3";
 
   return (
-    <div className="h-full w-full flex overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)]">
-      <ThemeController theme={prefs.theme} />
-
+    <div className="h-full w-full flex overflow-hidden bg-background-primary-default text-text-primary">
       <Sidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileNavOpen}
@@ -330,56 +316,43 @@ export function MailWorkspace({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Top Search & Action Bar */}
-        <header className="h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between gap-2.5 shrink-0">
+        <header className="h-14 px-3 sm:px-4 border-b border-separator-border bg-background-primary-default flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-text-secondary hover:bg-background-secondary-hover cursor-pointer"
               aria-label="Open navigation"
             >
               <Menu className="w-4 h-4" />
             </button>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSearchQuery(searchInput.trim());
-              }}
-              className="relative flex-1 max-w-md"
-            >
-              <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                  if (!e.target.value) setSearchQuery("");
-                }}
+            <div className="flex-1 max-w-md">
+              <SearchField
+                aria-label="Search messages"
                 placeholder="Search sender, recipient, subject, or content…"
-                className="w-full pl-8 pr-8 py-1.5 text-xs rounded-lg bg-[var(--bg-app)] border border-[var(--border-hairline)] focus:border-[var(--brand-accent)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                size="small"
+                shape="rounded"
+                value={searchInput}
+                onChange={(val) => {
+                  setSearchInput(val);
+                  if (!val) setSearchQuery("");
+                }}
+                onSubmit={(val) => setSearchQuery(val.trim())}
+                onClear={() => {
+                  setSearchInput("");
+                  setSearchQuery("");
+                }}
               />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    setSearchQuery("");
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </form>
+            </div>
 
             <button
               type="button"
               onClick={() => setShowFilters((f) => !f)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 showFilters || filterUnread || filterStarred || filterAccountId || filterDateFrom
-                  ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0]"
-                  : "border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+                  ? "border-accent-500 bg-background-secondary-default text-accent-500"
+                  : "border-separator-border text-text-secondary hover:bg-background-secondary-hover"
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
@@ -387,26 +360,21 @@ export function MailWorkspace({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleSync}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="secondary"
+              size="small"
               disabled={syncing}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer disabled:opacity-60"
+              onClick={handleSync}
               title="Synchronize mailboxes now"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">{syncing ? "Syncing…" : "Sync"}</span>
-            </button>
+              <span className="inline-flex items-center gap-1.5">
+                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+                <span className="hidden sm:inline">{syncing ? "Syncing…" : "Sync"}</span>
+              </span>
+            </Button>
 
-            <button
-              type="button"
-              onClick={toggleQuickTheme}
-              className="p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Toggle theme"
-            >
-              {prefs.theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+            <ThemeToggle appearance="segmented" size="small" />
           </div>
         </header>
 
@@ -507,15 +475,15 @@ export function MailWorkspace({
             {/* List Items */}
             <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
               {loadingList && messages.length === 0 ? (
-                <div className="p-4 space-y-3">
+                <div className="p-4 space-y-4">
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} className="space-y-2 animate-pulse">
+                    <div key={i} className="space-y-2">
                       <div className="flex justify-between">
-                        <div className="h-3 w-28 rounded bg-[var(--border-hairline)]" />
-                        <div className="h-3 w-12 rounded bg-[var(--border-hairline)]" />
+                        <Skeleton className="h-3 w-28 rounded" />
+                        <Skeleton className="h-3 w-12 rounded" />
                       </div>
-                      <div className="h-3.5 w-3/4 rounded bg-[var(--border-hairline)]" />
-                      <div className="h-3 w-full rounded bg-[var(--border-hairline)]" />
+                      <Skeleton className="h-3.5 w-3/4 rounded" />
+                      <Skeleton className="h-3 w-full rounded" />
                     </div>
                   ))}
                 </div>

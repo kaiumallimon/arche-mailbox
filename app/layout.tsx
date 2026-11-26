@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import { Inter, Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
+import "@/styles/globals.css";
 
-const bricolageGrotesque = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -60,9 +61,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bricolageGrotesque.variable} ${instrumentSerif.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${instrumentSerif.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="h-full overflow-hidden selection:bg-[#00F5A0] selection:text-[#080C0B]">
+      <body className="h-full overflow-hidden bg-background-primary-default text-text-primary selection:bg-[#00F5A0] selection:text-[#080C0B]">
         {children}
       </body>
     </html>

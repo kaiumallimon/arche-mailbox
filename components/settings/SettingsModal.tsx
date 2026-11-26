@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  X,
   Sliders,
   Mail,
   Palette,
@@ -20,11 +19,11 @@ import {
   Star,
   Server,
   KeyRound,
-  Monitor,
-  Sun,
-  Moon,
 } from "lucide-react";
-import { applyTheme } from "@/components/ThemeController";
+import { ThemeToggle, applyThemeWithTransition } from "@/components/application/theme/theme-toggle";
+import { CloseButton } from "@/components/base/buttons/close-button";
+import { Switch } from "@/components/base/switch/switch";
+import { Button } from "@/components/base/buttons/button";
 import type {
   EmailAccountPublic,
   SecurityMode,
@@ -209,7 +208,9 @@ export function SettingsModal({
     const next = { ...prefs, ...patch };
     setPrefs(next);
     onPreferencesChange(next);
-    if (patch.theme) applyTheme(patch.theme);
+    if (patch.theme === "dark" || patch.theme === "light") {
+      void applyThemeWithTransition(patch.theme);
+    }
     const res = await fetch("/api/preferences", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -549,19 +550,12 @@ export function SettingsModal({
 
         {/* Right Content Pane */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[var(--bg-surface)]">
-          {/* Clean Top Title + Circular Close Button */}
+          {/* Clean Top Title + BoardUI CloseButton */}
           <div className="px-6 pt-5 pb-3 flex items-center justify-between shrink-0">
             <h2 className="font-heading font-bold text-lg tracking-tight text-[var(--text-primary)]">
               {tabTitles[activeTab]}
             </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-7 h-7 rounded-full flex items-center justify-center bg-[var(--bg-app)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
-              aria-label="Close settings"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <CloseButton size="sm" aria-label="Close settings" onClick={onClose} />
           </div>
 
           {/* Scrollable Tab Body */}
@@ -796,38 +790,18 @@ export function SettingsModal({
 
             {/* 3. APPEARANCE */}
             {activeTab === "appearance" && (
-              <div className="space-y-2">
+              <div className="space-y-4">
                 <p className="text-[11px] font-medium text-[var(--text-muted)]">
                   Interface Theme
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {(
-                    [
-                      { id: "light", label: "Light Mode", desc: "Cool White surface", icon: <Sun className="w-4 h-4" /> },
-                      { id: "dark", label: "Dark Mode", desc: "Obsidian Ink surface", icon: <Moon className="w-4 h-4" /> },
-                      { id: "system", label: "System", desc: "Match OS preference", icon: <Monitor className="w-4 h-4" /> },
-                    ] as const
-                  ).map((item) => {
-                    const active = prefs.theme === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => savePreferences({ theme: item.id })}
-                        className={`flex items-start gap-3 p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                          active
-                            ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0]"
-                            : "border-[var(--border-hairline)] bg-[var(--bg-app)]/60 text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
-                        }`}
-                      >
-                        <div className="mt-0.5">{item.icon}</div>
-                        <div>
-                          <p className="text-xs font-semibold">{item.label}</p>
-                          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{item.desc}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 px-4 py-3.5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold">Theme mode</p>
+                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Switch between Cool White light mode and Obsidian dark mode
+                    </p>
+                  </div>
+                  <ThemeToggle appearance="segmented" />
                 </div>
               </div>
             )}
@@ -925,10 +899,11 @@ export function SettingsModal({
                           Prevents tracking pixels until you click Load Images
                         </p>
                       </div>
-                      <ToggleSwitch
-                        checked={prefs.blockRemoteImages}
+                      <Switch
+                        size="sm"
+                        isSelected={prefs.blockRemoteImages}
                         onChange={(next) => savePreferences({ blockRemoteImages: next })}
-                        label="Block remote images"
+                        aria-label="Block remote images by default"
                       />
                     </div>
                     <div className="px-4 py-3 flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
@@ -974,12 +949,9 @@ export function SettingsModal({
                       className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] cursor-pointer"
-                  >
+                  <Button type="submit" variant="primary" size="small">
                     Update Password
-                  </button>
+                  </Button>
                 </form>
 
                 <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-app)]/60 p-4 space-y-2.5">
