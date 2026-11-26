@@ -186,7 +186,7 @@ export function Sidebar({
       </div>
 
       {/* Compose Button */}
-      <div className="p-3 shrink-0">
+      <div className={cx("shrink-0", collapsed ? "py-3 flex justify-center" : "p-3")}>
         <button
           type="button"
           onClick={() => {
@@ -194,7 +194,10 @@ export function Sidebar({
             onCloseMobile();
           }}
           title="Compose new message"
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-[#123D35] hover:bg-[#0D2E28] text-white dark:bg-[#00F5A0] dark:hover:bg-[#00D68B] dark:text-[#080C0B] transition-colors cursor-pointer"
+          className={cx(
+            "flex items-center justify-center rounded-lg text-xs font-semibold bg-[#123D35] hover:bg-[#0D2E28] text-white dark:bg-[#00F5A0] dark:hover:bg-[#00D68B] dark:text-[#080C0B] transition-colors cursor-pointer",
+            collapsed ? "size-9 p-0" : "w-full gap-2 py-2.5 px-3"
+          )}
         >
           <RiAddLine className="size-4 shrink-0" aria-hidden />
           {!collapsed && <span>Compose</span>}
@@ -202,8 +205,13 @@ export function Sidebar({
       </div>
 
       {/* Scrollable Navigation + Dynamic Mailboxes */}
-      <div className="flex-1 overflow-y-auto px-2.5 space-y-5 pb-4 min-h-0">
-        <nav className="space-y-0.5">
+      <div
+        className={cx(
+          "flex-1 overflow-y-auto space-y-5 pb-4 min-h-0",
+          collapsed ? "px-0" : "px-2.5"
+        )}
+      >
+        <nav className={cx("space-y-1", collapsed && "flex flex-col items-center")}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = selection.type === "view" && selection.view === item.id;
@@ -218,24 +226,33 @@ export function Sidebar({
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer",
+                  collapsed
+                    ? "size-9 justify-center p-0"
+                    : "w-full justify-between gap-2.5 px-2.5 py-2",
                   active
                     ? "bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-semibold"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 )}
               >
-                <span className="flex min-w-0 items-center gap-2.5">
+                {collapsed ? (
                   <Icon className="size-4 shrink-0" aria-hidden />
-                  <Collapsible collapsed={collapsed}>
-                    <span className="truncate whitespace-nowrap">{item.label}</span>
-                  </Collapsible>
-                </span>
-                {item.badge !== undefined && (
-                  <Collapsible collapsed={collapsed} className="shrink-0">
-                    <span className="px-1.5 py-0.5 rounded-full font-mono text-[10px] bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B]">
-                      {item.badge}
+                ) : (
+                  <>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="size-4 shrink-0" aria-hidden />
+                      <Collapsible collapsed={collapsed}>
+                        <span className="truncate whitespace-nowrap">{item.label}</span>
+                      </Collapsible>
                     </span>
-                  </Collapsible>
+                    {item.badge !== undefined && (
+                      <Collapsible collapsed={collapsed} className="shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-full font-mono text-[10px] bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B]">
+                          {item.badge}
+                        </span>
+                      </Collapsible>
+                    )}
+                  </>
                 )}
               </button>
             );
@@ -371,8 +388,15 @@ export function Sidebar({
       </div>
 
       {/* Bottom: BoardUI ThemeToggle + Collapse/Expand + Account Card & Popover Menu */}
-      <div className="p-2.5 space-y-1.5 shrink-0">
-        <Divider />
+      <div
+        className={cx(
+          "space-y-1.5 shrink-0",
+          collapsed ? "px-0 py-2.5 flex flex-col items-center" : "p-2.5"
+        )}
+      >
+        <div className={collapsed ? "w-9" : "w-full"}>
+          <Divider />
+        </div>
 
         {/* BoardUI Theme Switcher inside Sidebar */}
         <div className={cx("pt-1", collapsed && "flex justify-center")}>
@@ -386,8 +410,8 @@ export function Sidebar({
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className={cx(
-            "hidden lg:flex w-full items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer",
-            collapsed && "justify-center px-0"
+            "hidden lg:flex items-center rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer",
+            collapsed ? "size-9 justify-center p-0" : "w-full gap-2.5 px-2.5 py-2"
           )}
         >
           <RiSideBarFill className="size-4 shrink-0" aria-hidden />
@@ -399,8 +423,10 @@ export function Sidebar({
           <DropdownTrigger
             aria-label="Workspace menu"
             className={cx(
-              "w-full flex items-center justify-between gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-              collapsed ? "p-1.5 justify-center" : "px-2.5 py-2"
+              "flex items-center transition-colors cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+              collapsed
+                ? "size-9 justify-center rounded-full p-0 hover:opacity-90"
+                : "w-full justify-between gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-2"
             )}
           >
             <div className="flex items-center gap-2.5 min-w-0">
