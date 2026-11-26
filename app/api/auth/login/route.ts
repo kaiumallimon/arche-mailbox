@@ -36,27 +36,31 @@ export async function POST(req: NextRequest) {
     return jsonError("Valid email and password are required", 400);
   }
 
-  await ensureSchema();
-  const email = parsed.data.email.toLowerCase().trim();
-  const rows = await query<RowDataPacket[]>(
-    "SELECT id, email, name, password_hash, role FROM users WHERE email = ? LIMIT 1",
-    [email]
-  );
+  try {
+    await ensureSchema();
+    const email = parsed.data.email.toLowerCase().trim();
+    const rows = await query<RowDataPacket[]>(
+      "SELECT id, email, name, password_hash, role FROM users WHERE email = ? LIMIT 1",
+      [email]
+    );
 
-  if (rows.length === 0 || !verifyPassword(parsed.data.password, String(rows[0].password_hash))) {
-    return jsonError("Invalid email or password", 401);
+    if (rows.length === 0 || !verifyPassword(parsed.data.password, String(rows[0].password_hash))) {
+      return jsonError("Invalid email or password", 401);
+    }
+
+    const user = rows[0];
+    const { token, expiresAt } = await createSession(Number(user.id), req);
+    await setSessionCookie(token, expiresAt);
+
+    return jsonOk({
+      user: {
+        id: Number(user.id),
+        email: String(user.email),
+        name: String(user.name),
+        role: user.role,
+      },
+    });
+  } catch {
+    return jsonError("Database unavailable. Verify MySQL is running and .env DB settings are configured.", 503);
   }
-
-  const user = rows[0];
-  const { token, expiresAt } = await createSession(Number(user.id), req);
-  await setSessionCookie(token, expiresAt);
-
-  return jsonOk({
-    user: {
-      id: Number(user.id),
-      email: String(user.email),
-      name: String(user.name),
-      role: user.role,
-    },
-  });
 }
