@@ -156,7 +156,7 @@ export function Sidebar({
     <div
       className={cx(
         "flex h-full flex-col justify-between select-none",
-        "border-r border-border-button-default bg-background-secondary-default",
+        "border-r border-[var(--border-hairline)] bg-background-secondary-default",
         "transition-[width] duration-300 ease-in-out",
         collapsed ? "w-16" : "w-64"
       )}
@@ -164,7 +164,7 @@ export function Sidebar({
       {/* Brand Header */}
       <div
         className={cx(
-          "h-14 px-3.5 flex items-center border-b border-border-button-default shrink-0",
+          "h-14 px-3.5 flex items-center border-b border-[var(--border-hairline)] shrink-0",
           collapsed ? "justify-center px-0" : "justify-between"
         )}
       >
