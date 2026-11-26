@@ -1050,28 +1050,28 @@ input[type="search"]::-webkit-search-cancel-button {
 
 /* Arche Mailbox compatibility tokens & subtle hairline grid */
 :root {
-  --bg-app: var(--color-background-secondary-default, #f6f6f6);
-  --bg-surface: var(--color-background-primary-default, #ffffff);
+  --bg-app: var(--color-background-secondary-default);
+  --bg-surface: var(--color-background-primary-default);
   --bg-surface-tinted: #e8f0ec;
-  --bg-surface-hover: var(--color-background-secondary-hover, #f0f0f0);
-  --text-primary: var(--color-text-primary, #171717);
-  --text-secondary: var(--color-text-secondary, #525252);
-  --text-muted: var(--color-text-tertiary, #737373);
-  --border-hairline: rgba(18, 61, 53, 0.10);
-  --border-strong: rgba(18, 61, 53, 0.20);
+  --bg-surface-hover: var(--color-background-secondary-hover);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-tertiary);
+  --border-hairline: var(--color-border-button-default);
+  --border-strong: var(--color-border-button-hover);
   --brand-accent: #123d35;
 }
 
 .dark {
-  --bg-app: var(--color-background-secondary-default, #141414);
-  --bg-surface: var(--color-background-primary-default, #1a1a1a);
+  --bg-app: var(--color-background-secondary-default);
+  --bg-surface: var(--color-background-primary-default);
   --bg-surface-tinted: #15221f;
-  --bg-surface-hover: var(--color-background-secondary-hover, #242424);
-  --text-primary: var(--color-text-primary, #f5f5f5);
-  --text-secondary: var(--color-text-secondary, #a3a3a3);
-  --text-muted: var(--color-text-tertiary, #737373);
-  --border-hairline: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.20);
+  --bg-surface-hover: var(--color-background-secondary-hover);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-tertiary);
+  --border-hairline: var(--color-border-button-default);
+  --border-strong: var(--color-border-button-hover);
   --brand-accent: #00f5a0;
 }
 
