@@ -411,10 +411,10 @@ export function Sidebar({
               </div>
               {!collapsed && (
                 <div className="min-w-0 leading-tight">
-                  <p className="text-body-medium text-[var(--text-primary)] truncate">
+                  <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                     Arche Mailbox
                   </p>
-                  <p className="text-caption-1-regular text-[var(--text-muted)] truncate">
+                  <p className="text-[11px] text-[var(--text-muted)] truncate">
                     {userEmail}
                   </p>
                 </div>
@@ -448,10 +448,10 @@ export function Sidebar({
                 </svg>
               </div>
               <div className="min-w-0 leading-tight">
-                <p className="text-body-medium text-text-primary truncate">
+                <p className="text-xs font-semibold text-text-primary truncate">
                   Arche Mailbox
                 </p>
-                <p className="text-caption-1-regular text-text-tertiary truncate">
+                <p className="text-[11px] text-text-tertiary truncate">
                   {userEmail}
                 </p>
               </div>
@@ -466,10 +466,10 @@ export function Sidebar({
                   onSelect({ type: "view", view: "unified" });
                   onCloseMobile();
                 }}
-                className="justify-between"
+                className="justify-between text-xs font-medium"
               >
                 <span className="flex items-center gap-2">
-                  <RiInboxLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                  <RiInboxLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                   <span>Unified Inbox</span>
                 </span>
                 {totalUnread > 0 && <Counter color="neutral">{totalUnread}</Counter>}
@@ -480,8 +480,9 @@ export function Sidebar({
                   onOpenSettings("accounts");
                   onCloseMobile();
                 }}
+                className="text-xs font-medium"
               >
-                <RiMailLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <RiMailLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                 <span>Email Accounts</span>
               </DropdownItem>
               <DropdownItem
@@ -490,8 +491,9 @@ export function Sidebar({
                   onOpenSettings("sync");
                   onCloseMobile();
                 }}
+                className="text-xs font-medium"
               >
-                <RiRefreshLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <RiRefreshLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                 <span>Synchronization</span>
               </DropdownItem>
             </DropdownGroup>
@@ -505,8 +507,9 @@ export function Sidebar({
                   onOpenSettings("general");
                   onCloseMobile();
                 }}
+                className="text-xs font-medium"
               >
-                <RiSettings4Line className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <RiSettings4Line className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                 <span>Settings</span>
               </DropdownItem>
               <DropdownItem
@@ -515,8 +518,9 @@ export function Sidebar({
                   onOpenSettings("appearance");
                   onCloseMobile();
                 }}
+                className="text-xs font-medium"
               >
-                <RiPaletteLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <RiPaletteLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                 <span>Appearance</span>
               </DropdownItem>
               <DropdownItem
@@ -525,8 +529,9 @@ export function Sidebar({
                   onOpenSettings("security");
                   onCloseMobile();
                 }}
+                className="text-xs font-medium"
               >
-                <RiShieldKeyholeLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <RiShieldKeyholeLine className="size-3.5 text-foreground-icon-secondary" aria-hidden />
                 <span>Security</span>
               </DropdownItem>
             </DropdownGroup>
@@ -538,13 +543,13 @@ export function Sidebar({
                 setAccountMenuOpen(false);
                 onLogout();
               }}
-              className="text-red-500"
+              className="text-xs font-medium text-text-secondary hover:text-red-500"
             >
-              <RiLogoutBoxRLine className="size-4" aria-hidden />
+              <RiLogoutBoxRLine className="size-3.5" aria-hidden />
               <span>Sign out</span>
             </DropdownItem>
 
-            <div className="flex items-center justify-between px-2 pt-2 pb-1 text-caption-1-regular text-text-tertiary">
+            <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[11px] text-text-tertiary">
               <span>Arche Technologies</span>
               <span>v1.0.0</span>
             </div>
