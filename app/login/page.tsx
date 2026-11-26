@@ -47,7 +47,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-full w-full flex flex-col items-center justify-center bg-[var(--bg-app)] px-4 py-12">
+    <div className="min-h-full w-full flex flex-col items-center justify-center bg-[var(--bg-app)] bg-grid-hairline px-4 py-12">
       <div className="w-full max-w-[400px]">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-4">
