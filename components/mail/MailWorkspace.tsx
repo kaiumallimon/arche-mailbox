@@ -610,10 +610,6 @@ export function MailWorkspace({
                           </button>
                         </div>
 
-                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] line-clamp-1">
-                          {msg.snippet || " "}
-                        </p>
-
                         {selection.type === "view" && msg.accountEmail && (
                           <div className="mt-1.5">
                             <span className="inline-block px-1.5 py-0.5 rounded font-mono text-[9px] bg-[var(--bg-app)] border border-[var(--border-hairline)] text-[var(--text-muted)]">
