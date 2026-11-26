@@ -7,6 +7,7 @@ import {
   RiArchiveLine,
   RiArrowDownSLine,
   RiArrowRightSLine,
+  RiArrowUpSLine,
   RiCloseLine,
   RiDeleteBinLine,
   RiDraftLine,
@@ -14,8 +15,11 @@ import {
   RiInboxLine,
   RiLogoutBoxRLine,
   RiMailLine,
+  RiPaletteLine,
+  RiRefreshLine,
   RiSendPlaneLine,
   RiSettings4Line,
+  RiShieldKeyholeLine,
   RiSideBarFill,
   RiSpam2Line,
   RiStarLine,
@@ -25,6 +29,14 @@ import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { Counter } from "@/components/base/badges/counter";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { Divider } from "@/components/base/divider/divider";
+import {
+  Dropdown,
+  DropdownDivider,
+  DropdownGroup,
+  DropdownItem,
+  DropdownPopover,
+  DropdownTrigger,
+} from "@/components/base/dropdown/dropdown";
 import { cx } from "@/utils/cx";
 import type { SettingsTab } from "@/components/settings/SettingsModal";
 import type { EmailAccountPublic, EmailFolder, SpecialUseFolder } from "@/types/mail";
@@ -109,6 +121,7 @@ export function Sidebar({
   onLogout,
 }: Props) {
   const [expandedAccounts, setExpandedAccounts] = useState<Record<number, boolean>>({});
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const totalUnread = accounts
     .filter((a) => a.isEnabled)
@@ -349,8 +362,8 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Bottom: BoardUI ThemeToggle + Collapse/Expand + Settings + User */}
-      <div className="p-2.5 space-y-1 shrink-0">
+      {/* Bottom: BoardUI ThemeToggle + Collapse/Expand + Account Card & Popover Menu */}
+      <div className="p-2.5 space-y-1.5 shrink-0">
         <Divider />
 
         {/* BoardUI Theme Switcher inside Sidebar */}
@@ -373,45 +386,170 @@ export function Sidebar({
           {!collapsed && <span>Collapse sidebar</span>}
         </button>
 
-        {/* Settings */}
-        <button
-          type="button"
-          onClick={() => {
-            onOpenSettings("general");
-            onCloseMobile();
-          }}
-          title={collapsed ? "Settings" : undefined}
-          className={cx(
-            "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer",
-            collapsed && "justify-center px-0"
-          )}
-        >
-          <RiSettings4Line className="size-4 shrink-0" aria-hidden />
-          {!collapsed && <span>Settings</span>}
-        </button>
-
-        {/* User & Sign out */}
-        <div
-          className={cx(
-            "flex items-center justify-between gap-2 px-2.5 py-1.5",
-            collapsed && "justify-center px-0"
-          )}
-        >
-          {!collapsed && (
-            <span className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-              {userEmail}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={onLogout}
-            title="Sign out"
-            aria-label="Sign out"
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+        {/* BoardUI-inspired Account Footer Card + Popover Context Menu */}
+        <Dropdown isOpen={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
+          <DropdownTrigger
+            aria-label="Workspace menu"
+            className={cx(
+              "w-full flex items-center justify-between gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+              collapsed ? "p-1.5 justify-center" : "px-2.5 py-2"
+            )}
           >
-            <RiLogoutBoxRLine className="size-3.5" aria-hidden />
-          </button>
-        </div>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-[#123D35] dark:bg-[#00F5A0] text-white dark:text-[#080C0B] flex items-center justify-center shrink-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 96 96"
+                  className="w-4 h-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M8 72h16v16H8z M8 8h80v80H40V72h32V24H24v32H8z"
+                  />
+                </svg>
+              </div>
+              {!collapsed && (
+                <div className="min-w-0 leading-tight">
+                  <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                    Arche Mailbox
+                  </p>
+                  <p className="font-mono text-[10px] text-[var(--text-muted)] truncate">
+                    {userEmail}
+                  </p>
+                </div>
+              )}
+            </div>
+            {!collapsed && (
+              <span className="w-6 h-6 rounded-md bg-[var(--bg-app)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
+                {accountMenuOpen ? (
+                  <RiArrowUpSLine className="size-3.5" aria-hidden />
+                ) : (
+                  <RiArrowDownSLine className="size-3.5" aria-hidden />
+                )}
+              </span>
+            )}
+          </DropdownTrigger>
+
+          <DropdownPopover aria-label="Workspace menu" placement="top start" variant="compact">
+            {/* Popover Header */}
+            <div className="flex items-center gap-2.5 px-2 py-2">
+              <div className="w-8 h-8 rounded-full bg-[#123D35] dark:bg-[#00F5A0] text-white dark:text-[#080C0B] flex items-center justify-center shrink-0">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 96 96"
+                  className="w-4 h-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M8 72h16v16H8z M8 8h80v80H40V72h32V24H24v32H8z"
+                  />
+                </svg>
+              </div>
+              <div className="min-w-0 leading-tight">
+                <p className="text-xs font-semibold text-text-primary truncate">
+                  Arche Mailbox
+                </p>
+                <p className="font-mono text-[10px] text-text-tertiary truncate">
+                  {userEmail}
+                </p>
+              </div>
+            </div>
+
+            <DropdownDivider />
+
+            <DropdownGroup label="Workspace">
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onSelect({ type: "view", view: "unified" });
+                  onCloseMobile();
+                }}
+                className="justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <RiInboxLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                  <span>Unified Inbox</span>
+                </span>
+                {totalUnread > 0 && <Counter color="neutral">{totalUnread}</Counter>}
+              </DropdownItem>
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onOpenSettings("accounts");
+                  onCloseMobile();
+                }}
+              >
+                <RiMailLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <span>Email Accounts</span>
+              </DropdownItem>
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onOpenSettings("sync");
+                  onCloseMobile();
+                }}
+              >
+                <RiRefreshLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <span>Synchronization</span>
+              </DropdownItem>
+            </DropdownGroup>
+
+            <DropdownDivider />
+
+            <DropdownGroup label="Preferences">
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onOpenSettings("general");
+                  onCloseMobile();
+                }}
+              >
+                <RiSettings4Line className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <span>Settings</span>
+              </DropdownItem>
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onOpenSettings("appearance");
+                  onCloseMobile();
+                }}
+              >
+                <RiPaletteLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <span>Appearance</span>
+              </DropdownItem>
+              <DropdownItem
+                onSelect={() => {
+                  setAccountMenuOpen(false);
+                  onOpenSettings("security");
+                  onCloseMobile();
+                }}
+              >
+                <RiShieldKeyholeLine className="size-4 text-foreground-icon-secondary" aria-hidden />
+                <span>Security</span>
+              </DropdownItem>
+            </DropdownGroup>
+
+            <DropdownDivider />
+
+            <DropdownItem
+              onSelect={() => {
+                setAccountMenuOpen(false);
+                onLogout();
+              }}
+              className="text-red-500"
+            >
+              <RiLogoutBoxRLine className="size-4" aria-hidden />
+              <span>Sign out</span>
+            </DropdownItem>
+
+            <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[10px] font-mono text-text-tertiary">
+              <span>Arche Technologies</span>
+              <span>v1.0.0</span>
+            </div>
+          </DropdownPopover>
+        </Dropdown>
       </div>
     </div>
   );
