@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import type { SettingsTab } from "@/components/settings/SettingsModal";
 import type { EmailAccountPublic, EmailFolder, SpecialUseFolder } from "@/types/mail";
 
 export type NavSelection =
@@ -39,6 +40,7 @@ interface Props {
   onCloseMobile: () => void;
   onSelect: (sel: NavSelection) => void;
   onCompose: () => void;
+  onOpenSettings: (tab?: SettingsTab) => void;
   onLogout: () => void;
 }
 
@@ -72,6 +74,7 @@ export function Sidebar({
   onCloseMobile,
   onSelect,
   onCompose,
+  onOpenSettings,
   onLogout,
 }: Props) {
   const [expandedAccounts, setExpandedAccounts] = useState<Record<number, boolean>>({});
@@ -188,23 +191,31 @@ export function Sidebar({
               <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
                 Mailboxes
               </span>
-              <Link
-                href="/settings?tab=accounts"
-                className="font-mono text-[10px] text-[#123D35] dark:text-[#00F5A0] hover:underline"
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenSettings("accounts");
+                  onCloseMobile();
+                }}
+                className="font-mono text-[10px] text-[#123D35] dark:text-[#00F5A0] hover:underline cursor-pointer"
               >
                 Manage
-              </Link>
+              </button>
             </div>
 
             {accounts.filter((a) => a.isEnabled).length === 0 ? (
               <div className="px-2.5 py-3 rounded-lg border border-dashed border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
                 No mailboxes configured.{" "}
-                <Link
-                  href="/settings?tab=accounts"
-                  className="text-[#123D35] dark:text-[#00F5A0] underline"
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenSettings("accounts");
+                    onCloseMobile();
+                  }}
+                  className="text-[#123D35] dark:text-[#00F5A0] underline cursor-pointer"
                 >
                   Add account
-                </Link>
+                </button>
               </div>
             ) : (
               <div className="space-y-1">
@@ -296,14 +307,18 @@ export function Sidebar({
 
       {/* Bottom Settings & Sign Out */}
       <div className="p-2.5 border-t border-[var(--border-hairline)] space-y-1 shrink-0">
-        <Link
-          href="/settings"
-          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors"
+        <button
+          type="button"
+          onClick={() => {
+            onOpenSettings("general");
+            onCloseMobile();
+          }}
+          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           title="Settings"
         >
           <Settings className="w-4 h-4 shrink-0" />
           {!collapsed && <span>Settings</span>}
-        </Link>
+        </button>
 
         <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
           {!collapsed && (

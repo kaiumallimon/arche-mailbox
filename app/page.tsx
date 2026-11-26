@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import type { RowDataPacket } from "mysql2/promise";
 import { getAuthUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 import { MailWorkspace } from "@/components/mail/MailWorkspace";
 import type { UserPreferences } from "@/types/mail";
 
@@ -13,6 +15,7 @@ export default async function HomePage() {
     redirect("/login");
   }
 
+  const env = getServerEnv();
   const prefRows = await query<RowDataPacket[]>(
     "SELECT * FROM user_preferences WHERE user_id = ? LIMIT 1",
     [user.id]
@@ -40,9 +43,15 @@ export default async function HomePage() {
       };
 
   return (
-    <MailWorkspace
-      initialUser={{ id: user.id, email: user.email, name: user.name }}
-      initialPreferences={initialPreferences}
-    />
+    <Suspense fallback={<div className="p-8 text-xs">Loading workspace…</div>}>
+      <MailWorkspace
+        initialUser={{ id: user.id, email: user.email, name: user.name }}
+        initialPreferences={initialPreferences}
+        defaultImapHost={env.defaultImapHost}
+        defaultImapPort={env.defaultImapPort}
+        defaultSmtpHost={env.defaultSmtpHost}
+        defaultSmtpPort={env.defaultSmtpPort}
+      />
+    </Suspense>
   );
 }

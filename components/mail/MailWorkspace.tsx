@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Menu,
   Search,
@@ -24,6 +23,7 @@ import {
   type ComposerInitialState,
 } from "@/components/mail/ComposerModal";
 import { ThemeController, applyTheme, type ThemePreference } from "@/components/ThemeController";
+import { SettingsModal, type SettingsTab } from "@/components/settings/SettingsModal";
 import type {
   EmailAccountPublic,
   EmailFolder,
@@ -35,6 +35,10 @@ import type {
 interface Props {
   initialUser: { id: number; email: string; name: string };
   initialPreferences: UserPreferences;
+  defaultImapHost: string;
+  defaultImapPort: number;
+  defaultSmtpHost: string;
+  defaultSmtpPort: number;
 }
 
 function formatShortDate(iso: string): string {
@@ -46,11 +50,29 @@ function formatShortDate(iso: string): string {
   return d.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-export function MailWorkspace({ initialUser, initialPreferences }: Props) {
+export function MailWorkspace({
+  initialUser,
+  initialPreferences,
+  defaultImapHost,
+  defaultImapPort,
+  defaultSmtpHost,
+  defaultSmtpPort,
+}: Props) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [prefs, setPrefs] = useState<UserPreferences>(initialPreferences);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
+
+  useEffect(() => {
+    const s = searchParams.get("settings") as SettingsTab | null;
+    if (s) {
+      setSettingsTab(s);
+      setSettingsOpen(true);
+    }
+  }, [searchParams]);
 
   const [accounts, setAccounts] = useState<EmailAccountPublic[]>([]);
   const [folders, setFolders] = useState<EmailFolder[]>([]);
@@ -298,6 +320,10 @@ export function MailWorkspace({ initialUser, initialPreferences }: Props) {
           setComposerInitial({ mode: "new" });
           setComposerOpen(true);
         }}
+        onOpenSettings={(tab = "general") => {
+          setSettingsTab(tab);
+          setSettingsOpen(true);
+        }}
         onLogout={handleLogout}
       />
 
@@ -504,13 +530,17 @@ export function MailWorkspace({ initialUser, initialPreferences }: Props) {
                   <p className="text-xs text-[var(--text-secondary)]">
                     Add your Namecheap email accounts in Settings to start synchronizing.
                   </p>
-                  <Link
-                    href="/settings?tab=accounts"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B]"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettingsTab("accounts");
+                      setSettingsOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Email Account</span>
-                  </Link>
+                  </button>
                 </div>
               ) : messages.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
@@ -661,6 +691,24 @@ export function MailWorkspace({ initialUser, initialPreferences }: Props) {
         onClose={() => setComposerOpen(false)}
         onSent={(info) => {
           showToast(info);
+          loadMessages(1, false);
+        }}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        open={settingsOpen}
+        initialTab={settingsTab}
+        userEmail={initialUser.email}
+        preferences={prefs}
+        defaultImapHost={defaultImapHost}
+        defaultImapPort={defaultImapPort}
+        defaultSmtpHost={defaultSmtpHost}
+        defaultSmtpPort={defaultSmtpPort}
+        onClose={() => setSettingsOpen(false)}
+        onPreferencesChange={(next) => setPrefs(next)}
+        onAccountsChanged={() => {
+          loadAccountsAndFolders();
           loadMessages(1, false);
         }}
       />
