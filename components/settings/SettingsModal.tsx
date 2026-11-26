@@ -154,9 +154,12 @@ export function SettingsModal({
   useEffect(() => {
     if (open) {
       setActiveTab(initialTab);
-      setPrefs(preferences);
     }
-  }, [open, initialTab, preferences]);
+  }, [open, initialTab]);
+
+  useEffect(() => {
+    setPrefs(preferences);
+  }, [preferences]);
 
   useEffect(() => {
     if (!open) return;
