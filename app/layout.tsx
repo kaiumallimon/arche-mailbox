@@ -37,8 +37,8 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Arche Mail — Multi-Inbox Workspace",
-    template: "%s | Arche Mail",
+    default: "Arche Mailbox — Multi-Inbox Workspace",
+    template: "%s | Arche Mailbox",
   },
   description: "Private self-hosted multi-inbox email workspace by Arche Technologies.",
   robots: {
