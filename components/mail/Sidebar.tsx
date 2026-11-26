@@ -246,7 +246,7 @@ export function Sidebar({
         {!collapsed && (
           <div className="space-y-2">
             <div className="px-2.5 flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 Mailboxes
               </span>
               <button
@@ -255,24 +255,32 @@ export function Sidebar({
                   onOpenSettings("accounts");
                   onCloseMobile();
                 }}
-                className="font-mono text-[10px] text-[#123D35] dark:text-[#00F5A0] hover:underline cursor-pointer"
+                className="text-[11px] font-medium text-[#123D35] dark:text-[#00F5A0] hover:underline cursor-pointer"
               >
                 Manage
               </button>
             </div>
 
             {accounts.filter((a) => a.isEnabled).length === 0 ? (
-              <div className="px-2.5 py-3 rounded-lg border border-dashed border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
-                No mailboxes configured.{" "}
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/60 p-3 space-y-2.5">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                    No mailboxes connected
+                  </p>
+                  <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+                    Add your IMAP &amp; SMTP accounts to start syncing.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     onOpenSettings("accounts");
                     onCloseMobile();
                   }}
-                  className="text-[#123D35] dark:text-[#00F5A0] underline cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  Add account
+                  <RiAddLine className="size-3.5 text-[#123D35] dark:text-[#00F5A0]" aria-hidden />
+                  <span>Add mailbox</span>
                 </button>
               </div>
             ) : (
