@@ -348,7 +348,7 @@ export function ReadingPane({
                 title="Email Content"
                 sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 scrolling="no"
-                onLoad={measureIframeLoad}
+                onLoad={measureIframeHeight}
                 srcDoc={iframeSrcDoc}
                 style={{ height: `${iframeHeight}px` }}
                 className="w-full border-0 block overflow-hidden"
