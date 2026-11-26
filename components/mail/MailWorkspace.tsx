@@ -216,8 +216,27 @@ export function MailWorkspace({
         body: JSON.stringify({ force: true }),
       });
       if (res.ok) {
+        const data = await res.json();
         await Promise.all([loadAccountsAndFolders(), loadMessages(1, false)]);
-        showToast("Mailboxes synchronized");
+        const results = (data.results || []) as Array<{
+          email?: string;
+          ok?: boolean;
+          syncedMessages?: number;
+          error?: string;
+        }>;
+        const failed = results.find((r) => r.ok === false && r.error);
+        if (failed) {
+          showToast(`Sync error (${failed.email}): ${failed.error}`);
+        } else {
+          const total = results.reduce((s, r) => s + (r.syncedMessages || 0), 0);
+          showToast(
+            total > 0
+              ? `Synced ${total} new ${total === 1 ? "message" : "messages"}`
+              : "Mailboxes up to date"
+          );
+        }
+      } else {
+        showToast("Sync request failed");
       }
     } finally {
       setSyncing(false);
