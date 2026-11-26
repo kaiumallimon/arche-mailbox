@@ -1057,8 +1057,8 @@ input[type="search"]::-webkit-search-cancel-button {
   --text-primary: var(--color-text-primary, #171717);
   --text-secondary: var(--color-text-secondary, #525252);
   --text-muted: var(--color-text-tertiary, #737373);
-  --border-hairline: var(--color-separator-border, rgba(0, 0, 0, 0.08));
-  --border-strong: var(--color-border-button-default, rgba(0, 0, 0, 0.14));
+  --border-hairline: rgba(18, 61, 53, 0.10);
+  --border-strong: rgba(18, 61, 53, 0.20);
   --brand-accent: #123d35;
 }
 
@@ -1070,8 +1070,8 @@ input[type="search"]::-webkit-search-cancel-button {
   --text-primary: var(--color-text-primary, #f5f5f5);
   --text-secondary: var(--color-text-secondary, #a3a3a3);
   --text-muted: var(--color-text-tertiary, #737373);
-  --border-hairline: var(--color-separator-border, rgba(255, 255, 255, 0.08));
-  --border-strong: var(--color-border-button-default, rgba(255, 255, 255, 0.16));
+  --border-hairline: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.20);
   --brand-accent: #00f5a0;
 }
 
