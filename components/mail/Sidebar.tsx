@@ -149,7 +149,12 @@ export function Sidebar({
       )}
     >
       {/* Brand Header */}
-      <div className="h-14 px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] shrink-0">
+      <div
+        className={cx(
+          "h-14 px-3.5 flex items-center border-b border-[var(--border-hairline)] shrink-0",
+          collapsed ? "justify-center px-0" : "justify-between"
+        )}
+      >
         <Link
           href="/"
           onClick={() => onSelect({ type: "view", view: "unified" })}
@@ -157,15 +162,6 @@ export function Sidebar({
         >
           <BrandLogo compact={collapsed} />
         </Link>
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          className="hidden lg:inline-flex p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          <RiSideBarFill className="size-4" aria-hidden />
-        </button>
         <button
           type="button"
           onClick={onCloseMobile}
@@ -353,7 +349,7 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Bottom: BoardUI ThemeToggle + Settings + User */}
+      {/* Bottom: BoardUI ThemeToggle + Collapse/Expand + Settings + User */}
       <div className="p-2.5 space-y-1 shrink-0">
         <Divider />
 
@@ -361,6 +357,21 @@ export function Sidebar({
         <div className={cx("pt-1", collapsed && "flex justify-center")}>
           <ThemeToggle appearance="sidebar" collapsed={collapsed} />
         </div>
+
+        {/* Collapse / Expand Sidebar Toggle */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className={cx(
+            "hidden lg:flex w-full items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer",
+            collapsed && "justify-center px-0"
+          )}
+        >
+          <RiSideBarFill className="size-4 shrink-0" aria-hidden />
+          {!collapsed && <span>Collapse sidebar</span>}
+        </button>
 
         {/* Settings */}
         <button
