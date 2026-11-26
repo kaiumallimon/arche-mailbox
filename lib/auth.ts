@@ -67,10 +67,11 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export async function getAuthUser(): Promise<AuthUser | null> {
-  await ensureSchema();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
+
+  await ensureSchema();
 
   const tokenHash = hashSessionToken(token);
   const rows = await query<RowDataPacket[]>(
