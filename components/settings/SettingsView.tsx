@@ -928,7 +928,7 @@ export function SettingsView({
               <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-2.5 text-xs">
                 <div className="flex justify-between py-1 border-b border-[var(--border-hairline)]">
                   <span className="text-[var(--text-secondary)]">Application</span>
-                  <span className="font-mono">Arche Mail v1.0.0</span>
+                  <span className="font-mono">Arche Mailbox v1.0.0</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-[var(--border-hairline)]">
                   <span className="text-[var(--text-secondary)]">Stack</span>
