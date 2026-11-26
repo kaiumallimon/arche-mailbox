@@ -79,7 +79,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5"
+              className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5"
             >
               Workspace Email
             </label>
@@ -101,7 +101,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)] mb-1.5"
+              className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5"
             >
               Password
             </label>
