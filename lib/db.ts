@@ -30,7 +30,8 @@ export function getPool(): mysql.Pool {
 
 export async function query<T = mysql.RowDataPacket[]>(
   sql: string,
-  params: unknown[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  params: any[] = []
 ): Promise<T> {
   const pool = getPool();
   const [rows] = await pool.query(sql, params);
@@ -39,7 +40,8 @@ export async function query<T = mysql.RowDataPacket[]>(
 
 export async function execute(
   sql: string,
-  params: unknown[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  params: any[] = []
 ): Promise<mysql.ResultSetHeader> {
   const pool = getPool();
   const [result] = await pool.execute<mysql.ResultSetHeader>(sql, params);
