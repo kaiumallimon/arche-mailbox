@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { applyTheme, type ThemePreference } from "@/components/ThemeController";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +12,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = (localStorage.getItem("arche_mail_theme") as ThemePreference) || "system";
+      applyTheme(saved);
+    } catch {
+      applyTheme("system");
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
