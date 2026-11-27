@@ -431,16 +431,16 @@ export function Sidebar({
             className={cx(
               "flex items-center transition-colors cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
               collapsed
-                ? "size-9 justify-center rounded-full p-0 hover:opacity-90"
-                : "w-full justify-between gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-2"
+                ? "size-9 justify-center rounded-lg p-0 hover:opacity-90"
+                : "w-full justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-body)]/70 dark:bg-white/[0.03] hover:bg-[var(--bg-surface-hover)] px-2.5 py-2"
             )}
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-[#123D35] dark:bg-[#00F5A0] text-white dark:text-[#080C0B] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="size-7 rounded-lg bg-[#123D35] dark:bg-[#00F5A0] text-white dark:text-[#080C0B] flex items-center justify-center shrink-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 96 96"
-                  className="w-4 h-4"
+                  className="size-3.5"
                   aria-hidden="true"
                 >
                   <path
@@ -461,7 +461,7 @@ export function Sidebar({
               )}
             </div>
             {!collapsed && (
-              <span className="w-6 h-6 rounded-md bg-[var(--bg-app)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)] shrink-0">
+              <span className="text-[var(--text-muted)] shrink-0 flex items-center justify-center">
                 {accountMenuOpen ? (
                   <RiArrowUpSLine className="size-3.5" aria-hidden />
                 ) : (
