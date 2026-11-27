@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       continue;
     }
 
-    if (!force && secSinceSync !== null && secSinceSync < 20) {
+    if (!force && secSinceSync !== null && secSinceSync < 5) {
       results.push({ accountId: id, email: acc.email_address, skipped: true, reason: "Cooldown" });
       continue;
     }

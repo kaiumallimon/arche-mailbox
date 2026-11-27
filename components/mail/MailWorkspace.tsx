@@ -212,7 +212,8 @@ export function MailWorkspace({
       const hasUpdates = results.some(
         (r) => !r.skipped && ((r.syncedMessages || 0) > 0 || (r.foldersSynced || 0) > 0)
       );
-      if (hasUpdates) {
+      const hitCooldown = results.some((r) => r.skipped && r.reason === "Cooldown");
+      if (hasUpdates || hitCooldown) {
         await Promise.all([loadAccountsAndFolders(), loadMessages(1, false, true)]);
       }
     } catch {
