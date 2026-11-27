@@ -285,9 +285,7 @@ export function ThemeToggle({
             small && "top-0.5 start-0.5 size-6",
             glass
               ? "bg-white dark:bg-[#2e2e33]"
-              : sidebarSurface
-                ? "bg-theme-toggle-sidebar-selected-background"
-                : "bg-background-primary-default",
+              : "bg-[#123D35] dark:bg-[#00F5A0]",
             // Segment width + the 4px gap: 28+4 on mobile, 32+4 above it.
             dark && (small ? "translate-x-6.5 rtl:-translate-x-6.5" : glass ? "translate-x-8 rtl:-translate-x-8 sm:translate-x-9 sm:rtl:-translate-x-9" : "translate-x-9 rtl:-translate-x-9"),
           )}
@@ -326,7 +324,7 @@ export function ThemeToggle({
                       "text-black dark:text-white"
                     : "text-black/45 hover:text-black/70 dark:text-white/45 dark:hover:text-white/70"
                   : selected
-                    ? "text-foreground-icon-primary"
+                    ? "text-white dark:text-[#080C0B]"
                     : "text-foreground-icon-secondary hover:text-foreground-icon-primary",
               )}
             >
