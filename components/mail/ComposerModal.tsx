@@ -5,17 +5,13 @@ import {
   X,
   Send,
   Paperclip,
-  Bold,
-  Italic,
-  Underline,
-  List,
-  Link2,
   Loader2,
   AlertCircle,
   Trash2,
   Check,
 } from "lucide-react";
 import { Select, SelectItem } from "@/components/base/select/select";
+import { LexicalEmailEditor } from "@/components/mail/LexicalEmailEditor";
 import type { EmailAccountPublic, EmailMessageDetail } from "@/types/mail";
 
 export interface ComposerInitialState {
@@ -123,8 +119,10 @@ export function ComposerModal({
   const [draftStatus, setDraftStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editorSessionKey, setEditorSessionKey] = useState("init-0");
+  const [initialEditorHtml, setInitialEditorHtml] = useState("");
 
-  const editorRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<{ html: string; text: string }>({ html: "", text: "" });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -147,16 +145,13 @@ export function ComposerModal({
     setDraftStatus("idle");
     setError(null);
 
-    requestAnimationFrame(() => {
-      if (editorRef.current) {
-        const sigHtml = defaultSignature
-          ? `<br/><div style="font-size:13px;border-top:1px solid #DDE4E0;padding-top:8px;margin-top:12px;">${defaultSignature.replace(/\n/g, "<br/>")}</div>`
-          : "";
-        editorRef.current.innerHTML = initial?.html
-          ? `${sigHtml}${initial.html}`
-          : `<p><br/></p>${sigHtml}`;
-      }
-    });
+    const sigHtml = defaultSignature
+      ? `<br/><div style="font-size:13px;border-top:1px solid #DDE4E0;padding-top:8px;margin-top:12px;">${defaultSignature.replace(/\n/g, "<br/>")}</div>`
+      : "";
+    const nextHtml = initial?.html ? `${sigHtml}${initial.html}` : sigHtml;
+    bodyRef.current = { html: nextHtml, text: "" };
+    setInitialEditorHtml(nextHtml);
+    setEditorSessionKey(`${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
@@ -164,8 +159,8 @@ export function ComposerModal({
     if (!accountId) return;
     if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
     autosaveTimer.current = setTimeout(async () => {
-      const bodyHtml = editorRef.current?.innerHTML || "";
-      const bodyText = editorRef.current?.innerText || "";
+      const bodyHtml = bodyRef.current.html || "";
+      const bodyText = bodyRef.current.text || "";
       if (!to && !subject && !bodyText.trim()) return;
       setDraftStatus("saving");
       try {
@@ -203,19 +198,6 @@ export function ComposerModal({
     }, 2500);
   }
 
-  function execCmd(cmd: string, value?: string) {
-    document.execCommand(cmd, false, value);
-    editorRef.current?.focus();
-    scheduleAutosave();
-  }
-
-  function handleInsertLink() {
-    const url = window.prompt("Enter URL (https://...)");
-    if (url && /^https?:\/\//i.test(url)) {
-      execCmd("createLink", url);
-    }
-  }
-
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -240,8 +222,8 @@ export function ComposerModal({
       form.append("cc", cc);
       form.append("bcc", bcc);
       form.append("subject", subject);
-      form.append("html", editorRef.current?.innerHTML || "");
-      form.append("text", editorRef.current?.innerText || "");
+      form.append("html", bodyRef.current.html || "");
+      form.append("text", bodyRef.current.text || "");
       if (initial?.inReplyTo) form.append("inReplyTo", initial.inReplyTo);
       if (initial?.references) form.append("references", initial.references);
       if (draftId) form.append("draftId", String(draftId));
@@ -417,56 +399,14 @@ export function ComposerModal({
             </div>
           </div>
 
-          {/* Formatting toolbar */}
-          <div className="flex items-center gap-1 px-4 py-1.5 border-y border-[var(--border-hairline)] bg-[var(--bg-app)]">
-            <button
-              type="button"
-              onClick={() => execCmd("bold")}
-              className="p-1.5 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Bold"
-            >
-              <Bold className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => execCmd("italic")}
-              className="p-1.5 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Italic"
-            >
-              <Italic className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => execCmd("underline")}
-              className="p-1.5 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Underline"
-            >
-              <Underline className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => execCmd("insertUnorderedList")}
-              className="p-1.5 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Bulleted list"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleInsertLink}
-              className="p-1.5 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] cursor-pointer"
-              title="Insert link"
-            >
-              <Link2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {/* Rich text body */}
-          <div
-            ref={editorRef}
-            contentEditable
-            onInput={scheduleAutosave}
-            className="flex-1 min-h-[220px] max-h-[42vh] overflow-y-auto px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)] focus:outline-none"
+          {/* Lexical Rich Text Editor */}
+          <LexicalEmailEditor
+            editorKey={editorSessionKey}
+            initialHtml={initialEditorHtml}
+            onChange={(html, text) => {
+              bodyRef.current = { html, text };
+              scheduleAutosave();
+            }}
           />
 
           {/* Attachments */}
