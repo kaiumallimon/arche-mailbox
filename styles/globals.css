@@ -1050,6 +1050,18 @@ input[type="search"]::-webkit-search-cancel-button {
 
 /* Arche Mailbox compatibility tokens & subtle hairline grid */
 :root {
+  --color-accent-50: #eef5f2;
+  --color-accent-100: #dceae4;
+  --color-accent-200: #b9d5ca;
+  --color-accent-300: #8fbaa9;
+  --color-accent-400: #1e5c50;
+  --color-accent-500: #123d35;
+  --color-accent-600: #0d2e28;
+  --color-accent-700: #0a241f;
+  --color-accent-800: #081c18;
+  --color-accent-900: #061512;
+  --color-accent-950: #040e0c;
+
   --bg-app: var(--color-background-secondary-default);
   --bg-surface: var(--color-background-primary-default);
   --bg-surface-tinted: #e8f0ec;
@@ -1063,6 +1075,18 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .dark {
+  --color-accent-50: #061b14;
+  --color-accent-100: #0b2b20;
+  --color-accent-200: #114432;
+  --color-accent-300: #165e45;
+  --color-accent-400: #00f5a0;
+  --color-accent-500: #00d68b;
+  --color-accent-600: #00b876;
+  --color-accent-700: #00f5a0;
+  --color-accent-800: #008f5d;
+  --color-accent-900: #006b46;
+  --color-accent-950: #00472e;
+
   --bg-app: var(--color-background-secondary-default);
   --bg-surface: var(--color-background-primary-default);
   --bg-surface-tinted: #15221f;

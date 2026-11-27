@@ -310,11 +310,7 @@ export function Sidebar({
                     const dotColor =
                       acc.lastSyncStatus === "error"
                         ? "yellow"
-                        : acc.lastSyncStatus === "syncing"
-                          ? "indigo"
-                          : acc.lastSyncStatus === "ok"
-                            ? "green"
-                            : "indigo";
+                        : "green";
 
                     return (
                       <div key={acc.id} className="space-y-0.5">
