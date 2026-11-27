@@ -489,7 +489,7 @@ export function MailWorkspace({
             </div>
 
             {/* List Items */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+            <div className="flex-1 overflow-y-auto">
               {loadingList && messages.length === 0 ? (
                 <div className="p-4 space-y-4">
                   {[...Array(6)].map((_, i) => (
@@ -545,7 +545,7 @@ export function MailWorkspace({
                       <div
                         key={msg.id}
                         onClick={() => openMessage(msg)}
-                        className={`px-4 ${densityPadding} cursor-pointer transition-colors ${
+                        className={`px-4 ${densityPadding} border-b border-[var(--border-hairline)] cursor-pointer transition-colors ${
                           active
                             ? "bg-[var(--bg-surface-tinted)]"
                             : "hover:bg-[var(--bg-surface-hover)]"
