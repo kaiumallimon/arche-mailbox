@@ -43,13 +43,15 @@ interface Props {
   defaultSmtpPort: number;
 }
 
-function formatShortDate(iso: string): string {
+function formatShortDate(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
-  const now = new Date();
   if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
-  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  if (d.getFullYear() === now.getFullYear()) {
+    return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+  return d.toLocaleDateString([], { month: "numeric", day: "numeric", year: "2-digit" });
 }
 
 export function MailWorkspace({
@@ -62,7 +64,13 @@ export function MailWorkspace({
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [now, setNow] = useState(() => new Date());
   const [prefs, setPrefs] = useState<UserPreferences>(initialPreferences);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -587,7 +595,7 @@ export function MailWorkspace({
                               <Paperclip className="w-3 h-3 text-[var(--text-muted)]" />
                             )}
                             <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                              {formatShortDate(msg.dateReceived)}
+                              {formatShortDate(msg.dateReceived, now)}
                             </span>
                           </div>
                         </div>
