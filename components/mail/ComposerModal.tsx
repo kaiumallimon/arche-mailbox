@@ -150,7 +150,7 @@ export function ComposerModal({
     requestAnimationFrame(() => {
       if (editorRef.current) {
         const sigHtml = defaultSignature
-          ? `<br/><div style="color:#606A65;font-size:13px;border-top:1px solid #DDE4E0;padding-top:8px;margin-top:12px;">${defaultSignature.replace(/\n/g, "<br/>")}</div>`
+          ? `<br/><div style="font-size:13px;border-top:1px solid #DDE4E0;padding-top:8px;margin-top:12px;">${defaultSignature.replace(/\n/g, "<br/>")}</div>`
           : "";
         editorRef.current.innerHTML = initial?.html
           ? `${sigHtml}${initial.html}`
