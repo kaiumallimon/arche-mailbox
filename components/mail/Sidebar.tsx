@@ -399,9 +399,19 @@ export function Sidebar({
         </div>
 
         {/* BoardUI Theme Switcher inside Sidebar */}
-        <div className={cx("pt-1", collapsed && "flex justify-center")}>
-          <ThemeToggle appearance="sidebar" collapsed={collapsed} />
-        </div>
+        {collapsed ? (
+          <div className="pt-1 flex justify-center">
+            <ThemeToggle collapsed />
+          </div>
+        ) : (
+          <div className="pt-1 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg">
+            <span className="flex items-center gap-2.5 min-w-0">
+              <RiPaletteLine className="size-4 shrink-0 text-[var(--text-secondary)]" aria-hidden />
+              <span className="text-xs font-medium text-[var(--text-secondary)]">Theme</span>
+            </span>
+            <ThemeToggle appearance="sidebar-segmented" size="small" />
+          </div>
+        )}
 
         {/* Collapse / Expand Sidebar Toggle */}
         <button
