@@ -22,6 +22,8 @@ import { SearchField } from "@/components/base/search-field/search-field";
 import { Button } from "@/components/base/buttons/button";
 import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { toast as notify } from "@/components/base/toast/toast";
+import { useThemeMode } from "@/components/application/theme/theme-toggle";
+import { GradientASCII } from "@/components/ui/GradientASCII";
 import { SettingsModal, type SettingsTab } from "@/components/settings/SettingsModal";
 import type {
   EmailAccountPublic,
@@ -59,6 +61,8 @@ export function MailWorkspace({
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const theme = useThemeMode();
+  const isDark = theme === "dark";
   const [prefs, setPrefs] = useState<UserPreferences>(initialPreferences);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -334,8 +338,51 @@ export function MailWorkspace({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Top Search & Action Bar */}
-        <header className="h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] bg-[var(--bg-chrome)] flex items-center justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
+        <header
+          className={`relative overflow-hidden h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2.5 shrink-0 transition-colors duration-300 ${
+            isDark ? "bg-[#080C0B] text-white" : "bg-[#F4F7F5] text-text-primary"
+          }`}
+        >
+          <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+            <GradientASCII
+              key={isDark ? "hdr-dark-ascii" : "hdr-light-ascii"}
+              colors={
+                isDark
+                  ? ["#00F5A0", "#00D68B", "#0B2924", "#080C0B"]
+                  : ["#00F5A0", "#00D68B", "#059669", "#064E3B"]
+              }
+              shape="horizon"
+              characters=" ·:;+*·"
+              cellSize={20}
+              density={isDark ? 0.34 : 0.42}
+              glyphOpacity={isDark ? 0.22 : 0.48}
+              glow={isDark ? 0.45 : 0.65}
+              depthOfField={0}
+              flicker={0.12}
+              softness={isDark ? 0.65 : 0.55}
+              scale={1}
+              flow={0.4}
+              speed={0.45}
+              gradientOpacity={isDark ? 0.55 : 0.78}
+              grain={0.04}
+              variation={0}
+              mouseInteraction={false}
+              clickEffect="none"
+              intro={true}
+              lightMode={!isDark}
+              className="w-full h-full"
+            />
+          </div>
+          <div
+            className={`pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500 ${
+              isDark
+                ? "bg-[radial-gradient(ellipse_at_center,rgba(8,12,11,0.35)_0%,rgba(8,12,11,0.78)_70%,#080C0B_100%)]"
+                : "bg-[radial-gradient(ellipse_at_center,rgba(244,247,245,0.22)_0%,rgba(244,247,245,0.52)_55%,rgba(244,247,245,0.84)_100%)]"
+            }`}
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 flex items-center gap-2 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -378,7 +425,7 @@ export function MailWorkspace({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="relative z-10 flex items-center gap-2 shrink-0">
             <Button
               variant="secondary"
               size="small"
