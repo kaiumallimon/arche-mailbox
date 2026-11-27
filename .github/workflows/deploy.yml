@@ -23,6 +23,9 @@ jobs:
         run: npm ci
 
       - name: Build Next.js
+        env:
+          NEXT_PUBLIC_APP_URL: https://mail.archetechnologies.online
+          NEXT_PUBLIC_APP_NAME: Arche Mailbox
         run: npm run build
 
       - name: Prepare standalone build
