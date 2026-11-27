@@ -207,10 +207,10 @@ export function MailWorkspace({
       const results = (data.results || []) as Array<{
         skipped?: boolean;
         syncedMessages?: number;
-        syncedFolders?: number;
+        foldersSynced?: number;
       }>;
       const hasUpdates = results.some(
-        (r) => !r.skipped && ((r.syncedMessages || 0) > 0 || (r.syncedFolders || 0) > 0)
+        (r) => !r.skipped && ((r.syncedMessages || 0) > 0 || (r.foldersSynced || 0) > 0)
       );
       if (hasUpdates) {
         await Promise.all([loadAccountsAndFolders(), loadMessages(1, false, true)]);
