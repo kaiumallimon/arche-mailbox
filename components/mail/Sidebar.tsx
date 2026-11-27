@@ -217,7 +217,7 @@ export function Sidebar({
       {/* Brand Header */}
       <div
         className={cx(
-          "relative z-10 h-14 px-3.5 flex items-center border-b border-[var(--border-hairline)] shrink-0",
+          "relative z-10 h-14 px-3 flex items-center border-b border-[var(--border-hairline)] shrink-0",
           collapsed ? "justify-center px-0" : "justify-between"
         )}
       >
@@ -226,7 +226,7 @@ export function Sidebar({
           onClick={() => onSelect({ type: "view", view: "unified" })}
           className="flex items-center min-w-0"
         >
-          <BrandLogo compact={collapsed} />
+          <BrandLogo compact={collapsed} variant="sidebar" />
         </Link>
         <button
           type="button"
