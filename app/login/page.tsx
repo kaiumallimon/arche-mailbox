@@ -65,7 +65,8 @@ export default function LoginPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-background-primary-default border border-separator-border rounded-2xl p-6 shadow-xs space-y-4"
+          style={{ "--autofill-bg": "var(--bg-app)" } as React.CSSProperties}
+          className="bg-background-primary-default border border-[var(--border-hairline)] rounded-2xl p-6 shadow-xs space-y-4"
         >
           {error && (
             <div className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-600 dark:text-red-400">
@@ -79,6 +80,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="email"
             leadingIcon={RiMailLine}
+            fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
             value={email}
             onChange={setEmail}
             placeholder="admin@archetechnologies.online"
@@ -89,6 +91,7 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             leadingIcon={RiLockLine}
+            fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
             value={password}
             onChange={setPassword}
             placeholder="••••••••••••"
