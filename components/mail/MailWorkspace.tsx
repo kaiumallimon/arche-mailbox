@@ -351,6 +351,7 @@ export function MailWorkspace({
                 placeholder="Search sender, recipient, subject, or content…"
                 size="small"
                 shape="rounded"
+                fieldClassName="[&_input]:!text-xs"
                 value={searchInput}
                 onChange={(val) => {
                   setSearchInput(val);
