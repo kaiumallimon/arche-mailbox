@@ -376,7 +376,7 @@ export function MailWorkspace({
             <button
               type="button"
               onClick={() => setShowFilters((f) => !f)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 showFilters || filterUnread || filterStarred || filterAccountId || filterDateFrom
                   ? "border-accent-500 bg-background-secondary-default text-accent-500"
                   : "border-[var(--border-hairline)] text-text-secondary hover:bg-background-secondary-hover"
@@ -394,6 +394,7 @@ export function MailWorkspace({
               disabled={syncing}
               onClick={handleSync}
               title="Synchronize mailboxes now"
+              className="h-8 px-2.5 rounded-lg text-xs"
             >
               <span className="inline-flex items-center gap-1.5">
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
