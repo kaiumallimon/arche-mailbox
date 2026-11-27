@@ -1,0 +1,61 @@
+name: Deploy Arche Mailbox (Namecheap)
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Prepare standalone build
+        run: |
+          rm -rf standalone
+          mkdir -p standalone
+          cp -r .next/standalone/. standalone/
+          cp -r public standalone/
+          mkdir -p standalone/.next
+          cp -r .next/static standalone/.next/
+          cp server-entry.js standalone/server-entry.js
+
+      - name: Upload files (SCP)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          source: "standalone/**"
+          strip_components: 1
+          target: "/home/${{ secrets.USER }}/websites/arche_mailbox"
+
+      - name: Restart Node app
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT }}
+          script: |
+            cd /home/${{ secrets.USER }}/websites/arche_mailbox
+            rm -rf .next/server/route-cache .next/cache
+            pkill -u ${{ secrets.USER }} -f '[n]ext-server' || true
+            mkdir -p tmp
+            touch tmp/restart.txt
