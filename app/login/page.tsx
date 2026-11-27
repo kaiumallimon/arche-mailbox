@@ -126,8 +126,8 @@ export default function LoginPage() {
             className={cx(
               "relative rounded-3xl backdrop-blur-2xl p-8 sm:p-10 overflow-hidden transition-all duration-300",
               isDark
-                ? "border border-white/10 bg-[#0F1614]/75 shadow-[0_16px_48px_rgba(0,0,0,0.6)] ring-1 ring-white/5"
-                : "border border-border-button-default bg-white/85 shadow-[0_20px_50px_rgba(0,0,0,0.06)] ring-1 ring-black/5"
+                ? "bg-[#0F1614]/75 shadow-[0_16px_48px_rgba(0,0,0,0.6)]"
+                : "bg-white/85 shadow-[0_20px_50px_rgba(0,0,0,0.06)]"
             )}
           >
             {/* Specular Top Rim Highlight */}
