@@ -156,7 +156,7 @@ export function Sidebar({
     <div
       className={cx(
         "flex h-full flex-col justify-between select-none",
-        "border-r border-[var(--border-hairline)] bg-background-secondary-default",
+        "border-r border-[var(--border-hairline)] bg-[var(--bg-chrome)]",
         "transition-[width] duration-300 ease-in-out",
         collapsed ? "w-16" : "w-64"
       )}

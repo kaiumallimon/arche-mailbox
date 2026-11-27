@@ -186,9 +186,9 @@ export function ReadingPane({
   const downloadableAttachments = message.attachments.filter((a) => !a.inline || a.filename);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 h-full bg-background-secondary-default">
+    <div className="flex-1 flex flex-col min-w-0 h-full bg-[var(--bg-body)]">
       {/* Native Gmail-style Top Action Bar */}
-      <div className="h-11 flex items-center justify-between gap-2 px-5 border-b border-[var(--border-hairline)] bg-background-secondary-default shrink-0">
+      <div className="h-11 flex items-center justify-between gap-2 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-chrome)] shrink-0">
         <div className="flex items-center gap-1">
           {onBack && (
             <button

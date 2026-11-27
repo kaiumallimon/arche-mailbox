@@ -334,7 +334,7 @@ export function MailWorkspace({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Top Search & Action Bar */}
-        <header className="h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] bg-background-secondary-default flex items-center justify-between gap-2.5 shrink-0">
+        <header className="h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] bg-[var(--bg-chrome)] flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
               type="button"
@@ -469,10 +469,10 @@ export function MailWorkspace({
           <div
             className={`${
               selectedId !== null ? "hidden lg:flex" : "flex"
-            } w-full lg:w-[380px] xl:w-[420px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-background-secondary-default h-full`}
+            } w-full lg:w-[380px] xl:w-[420px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-chrome)] h-full`}
           >
             {/* List Header */}
-            <div className="h-11 px-4 border-b border-[var(--border-hairline)] flex items-center justify-between bg-background-secondary-default shrink-0">
+            <div className="h-11 px-4 border-b border-[var(--border-hairline)] flex items-center justify-between bg-[var(--bg-chrome)] shrink-0">
               <div className="min-w-0">
                 <h2 className="font-heading font-bold text-sm text-[var(--text-primary)] truncate">
                   {currentViewTitle}
