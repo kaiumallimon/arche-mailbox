@@ -384,6 +384,17 @@ export function SettingsModal({
           return;
         }
         showToast("Email account added");
+        // Trigger an initial sync in the background so folders appear right away
+        if (data.account?.id && form.isEnabled) {
+          void fetch("/api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accountId: data.account.id, force: true }),
+          }).then(() => {
+            void loadAccounts();
+            onAccountsChanged();
+          });
+        }
       }
       setAccountModalOpen(false);
       await loadAccounts();

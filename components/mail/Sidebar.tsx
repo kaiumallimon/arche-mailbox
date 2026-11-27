@@ -334,7 +334,11 @@ export function Sidebar({
                           <div className="ms-3.5 ps-2.5 border-s border-[var(--border-hairline)] space-y-0.5">
                             {accFolders.length === 0 ? (
                               <p className="px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
-                                {acc.lastSyncStatus === "error" ? "Sync failed" : "Syncing folders…"}
+                                {acc.lastSyncStatus === "error"
+                                  ? "Sync failed"
+                                  : acc.lastSyncStatus === "idle"
+                                    ? "Not synced yet"
+                                    : "No folders"}
                               </p>
                             ) : (
                               accFolders.map((folder) => {
