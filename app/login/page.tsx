@@ -45,64 +45,66 @@ export default function LoginPage() {
         <ThemeToggle appearance="segmented" size="small" />
       </div>
 
-      <div className="w-full max-w-[400px]">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4">
-            <BrandLogo />
-          </div>
-          <h1 className="font-heading text-title-1-bold tracking-tight text-text-primary">
-            Private Email Workspace
-          </h1>
-          <p className="mt-1.5 text-body-regular text-text-secondary">
-            Sign in to manage your{" "}
-            <span className="font-serif-editorial italic text-base text-text-primary">
-              Arche Technologies
-            </span>{" "}
-            mailboxes.
-          </p>
-        </div>
-
+      <div className="w-full max-w-[420px]">
         <form
           onSubmit={handleSubmit}
           style={{ "--autofill-bg": "var(--bg-app)" } as React.CSSProperties}
-          className="bg-background-primary-default border border-[var(--border-hairline)] rounded-2xl p-6 shadow-xs space-y-4"
+          className="bg-background-primary-default border border-[var(--border-hairline)] rounded-2xl p-7 shadow-xs space-y-5"
         >
-          <Input
-            label="Workspace Email"
-            type="email"
-            autoComplete="email"
-            leadingIcon={RiMailLine}
-            fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
-            value={email}
-            onChange={setEmail}
-            placeholder="admin@archetechnologies.online"
-          />
+          <div className="flex flex-col items-center text-center pb-1">
+            <div className="mb-3.5">
+              <BrandLogo />
+            </div>
+            <h1 className="font-heading text-title-1-bold tracking-tight text-text-primary">
+              Private Email Workspace
+            </h1>
+            <p className="mt-1 text-body-regular text-text-secondary">
+              Sign in to manage your{" "}
+              <span className="font-serif-editorial italic text-base text-text-primary">
+                Arche Technologies
+              </span>{" "}
+              mailboxes.
+            </p>
+          </div>
 
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            leadingIcon={RiLockLine}
-            fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
-            value={password}
-            onChange={setPassword}
-            placeholder="••••••••••••"
-          />
+          <div className="space-y-4">
+            <Input
+              label="Workspace Email"
+              type="email"
+              autoComplete="email"
+              leadingIcon={RiMailLine}
+              fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
+              value={email}
+              onChange={setEmail}
+              placeholder="admin@archetechnologies.online"
+            />
 
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={loading}
-            trailingIcon={RiArrowRightLine}
-            className="w-full mt-2"
-          >
-            {loading ? "Signing in…" : "Enter Workspace"}
-          </Button>
+            <Input
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              leadingIcon={RiLockLine}
+              fieldClassName="!bg-[var(--bg-app)] border !border-[var(--border-hairline)]"
+              value={password}
+              onChange={setPassword}
+              placeholder="••••••••••••"
+            />
+
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={loading}
+              trailingIcon={RiArrowRightLine}
+              className="w-full mt-2"
+            >
+              {loading ? "Signing in…" : "Enter Workspace"}
+            </Button>
+          </div>
+
+          <p className="pt-2 border-t border-[var(--border-hairline)] text-center font-mono text-[11px] text-text-tertiary">
+            AES-256-GCM encrypted credentials · HTTP-only session
+          </p>
         </form>
-
-        <p className="mt-6 text-center font-mono text-[11px] text-text-tertiary">
-          AES-256-GCM encrypted credentials · HTTP-only session
-        </p>
       </div>
     </div>
   );
