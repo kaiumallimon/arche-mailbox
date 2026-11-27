@@ -305,7 +305,7 @@ export function MailWorkspace({
         : "py-3";
 
   return (
-    <div className="h-full w-full flex overflow-hidden bg-background-primary-default text-text-primary">
+    <div className="h-full w-full flex overflow-hidden bg-background-secondary-default text-text-primary">
       <Sidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileNavOpen}
