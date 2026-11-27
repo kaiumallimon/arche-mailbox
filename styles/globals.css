@@ -1133,3 +1133,25 @@ select:-webkit-autofill {
   caret-color: var(--text-primary) !important;
   transition: background-color 999999s ease-in-out 0s;
 }
+
+/* Slim, unobtrusive scrollbar for sidebars and panels */
+.scrollbar-slim::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.scrollbar-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}

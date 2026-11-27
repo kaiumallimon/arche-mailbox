@@ -207,7 +207,7 @@ export function Sidebar({
       {/* Scrollable Navigation + Dynamic Mailboxes */}
       <div
         className={cx(
-          "flex-1 overflow-y-auto space-y-5 pb-4 min-h-0",
+          "flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-4 min-h-0",
           collapsed ? "px-0" : "px-2.5"
         )}
       >
