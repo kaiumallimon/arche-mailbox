@@ -259,7 +259,7 @@ export function Sidebar({
       {/* Scrollable Navigation + Dynamic Mailboxes */}
       <div
         className={cx(
-          "relative z-10 flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-4 min-h-0",
+          "relative z-10 flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-8 min-h-0 [mask-image:linear-gradient(to_bottom,black_0%,black_calc(100%-32px),transparent_100%)]",
           collapsed ? "px-0" : "px-2.5"
         )}
       >
@@ -452,10 +452,6 @@ export function Sidebar({
           collapsed ? "px-0 py-2.5 flex flex-col items-center" : "p-2.5"
         )}
       >
-        <div className={collapsed ? "w-9" : "w-full"}>
-          <Divider />
-        </div>
-
         {/* BoardUI Theme Switcher inside Sidebar */}
         {collapsed ? (
           <div className="pt-1 flex justify-center">
