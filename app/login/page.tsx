@@ -94,10 +94,12 @@ export default function LoginPage() {
               type="submit"
               variant="primary"
               disabled={loading}
-              className="w-full mt-2 gap-1.5 !text-xs !font-semibold"
+              className="w-full mt-2 !text-xs !font-semibold"
             >
-              <span>{loading ? "Signing in…" : "Enter Workspace"}</span>
-              <RiArrowRightLine className="size-3.5 shrink-0" aria-hidden />
+              <span className="inline-flex items-center gap-2">
+                <span>{loading ? "Signing in…" : "Enter Workspace"}</span>
+                <RiArrowRightLine className="size-3.5 shrink-0" aria-hidden />
+              </span>
             </Button>
           </div>
 
