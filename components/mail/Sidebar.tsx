@@ -25,7 +25,7 @@ import {
   RiStarLine,
 } from "@remixicon/react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ThemeToggle } from "@/components/application/theme/theme-toggle";
+import { ThemeToggle, useThemeMode } from "@/components/application/theme/theme-toggle";
 import { Counter } from "@/components/base/badges/counter";
 import { StatusDot } from "@/components/base/badges/status-dot";
 import { Divider } from "@/components/base/divider/divider";
@@ -38,6 +38,7 @@ import {
   DropdownTrigger,
 } from "@/components/base/dropdown/dropdown";
 import { cx } from "@/utils/cx";
+import { GradientASCII } from "@/components/ui/GradientASCII";
 import type { SettingsTab } from "@/components/settings/SettingsModal";
 import type { EmailAccountPublic, EmailFolder, SpecialUseFolder } from "@/types/mail";
 
@@ -122,6 +123,8 @@ export function Sidebar({
 }: Props) {
   const [expandedAccounts, setExpandedAccounts] = useState<Record<number, boolean>>({});
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const theme = useThemeMode();
+  const isDark = theme === "dark";
 
   const totalUnread = accounts
     .filter((a) => a.isEnabled)
@@ -152,19 +155,68 @@ export function Sidebar({
     { id: "all", label: "All Mail", icon: RiMailLine },
   ];
 
+  const darkColors = ["#00F5A0", "#00D68B", "#0B2924", "#080C0B"];
+  const lightColors = ["#00F5A0", "#00D68B", "#059669", "#064E3B"];
+
   const sidebarContent = (
     <div
       className={cx(
-        "flex h-full flex-col justify-between select-none",
-        "border-r border-[var(--border-hairline)] bg-[var(--bg-chrome)]",
-        "transition-[width] duration-300 ease-in-out",
+        "relative overflow-hidden flex h-full flex-col justify-between select-none",
+        "border-r border-[var(--border-hairline)] transition-[width,background-color] duration-300 ease-in-out",
+        isDark ? "bg-[#080C0B] text-white" : "bg-[#F4F7F5] text-text-primary",
         collapsed ? "w-16" : "w-64"
       )}
     >
+      {/* Arche Hero / Login GradientASCII Background (Dark: arche-technologies hero, Light: arche-admin-panel login) */}
+      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+        <GradientASCII
+          key={isDark ? "dark-ascii" : "light-ascii"}
+          colors={isDark ? darkColors : lightColors}
+          shape="horizon"
+          characters=" ·:;+*·"
+          cellSize={20}
+          density={isDark ? 0.34 : 0.42}
+          glyphOpacity={isDark ? 0.22 : 0.48}
+          glow={isDark ? 0.45 : 0.65}
+          depthOfField={0}
+          flicker={0.12}
+          softness={isDark ? 0.65 : 0.55}
+          scale={1}
+          flow={0.4}
+          speed={0.45}
+          gradientOpacity={isDark ? 0.55 : 0.78}
+          grain={0.04}
+          variation={0}
+          mouseInteraction={false}
+          clickEffect="none"
+          intro={true}
+          lightMode={!isDark}
+          className="w-full h-full"
+        />
+      </div>
+      <div
+        className={cx(
+          "pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500",
+          isDark
+            ? "bg-[radial-gradient(ellipse_at_center,rgba(8,12,11,0.35)_0%,rgba(8,12,11,0.78)_70%,#080C0B_100%)]"
+            : "bg-[radial-gradient(ellipse_at_center,rgba(244,247,245,0.22)_0%,rgba(244,247,245,0.52)_55%,rgba(244,247,245,0.84)_100%)]"
+        )}
+        aria-hidden="true"
+      />
+      <div
+        className={cx(
+          "pointer-events-none absolute inset-x-0 bottom-0 z-[1] transition-opacity duration-500",
+          isDark
+            ? "h-32 bg-gradient-to-t from-[#080C0B] to-transparent"
+            : "h-28 bg-gradient-to-t from-[#F4F7F5]/80 to-transparent"
+        )}
+        aria-hidden="true"
+      />
+
       {/* Brand Header */}
       <div
         className={cx(
-          "h-14 px-3.5 flex items-center border-b border-[var(--border-hairline)] shrink-0",
+          "relative z-10 h-14 px-3.5 flex items-center border-b border-[var(--border-hairline)] shrink-0",
           collapsed ? "justify-center px-0" : "justify-between"
         )}
       >
@@ -186,7 +238,7 @@ export function Sidebar({
       </div>
 
       {/* Compose Button */}
-      <div className={cx("shrink-0", collapsed ? "py-3 flex justify-center" : "p-3")}>
+      <div className={cx("relative z-10 shrink-0", collapsed ? "py-3 flex justify-center" : "p-3")}>
         <button
           type="button"
           onClick={() => {
@@ -207,7 +259,7 @@ export function Sidebar({
       {/* Scrollable Navigation + Dynamic Mailboxes */}
       <div
         className={cx(
-          "flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-4 min-h-0",
+          "relative z-10 flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-4 min-h-0",
           collapsed ? "px-0" : "px-2.5"
         )}
       >
@@ -396,7 +448,7 @@ export function Sidebar({
       {/* Bottom: BoardUI ThemeToggle + Collapse/Expand + Account Card & Popover Menu */}
       <div
         className={cx(
-          "space-y-1.5 shrink-0",
+          "relative z-10 space-y-1.5 shrink-0",
           collapsed ? "px-0 py-2.5 flex flex-col items-center" : "p-2.5"
         )}
       >
