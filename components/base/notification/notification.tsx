@@ -124,19 +124,19 @@ const STATUS_ICON: Record<NotificationStatus, IconComponent> = {
 
 const styles = sortCx({
   card: [
-    "relative flex w-full items-start gap-3 overflow-hidden p-4 pe-11",
-    "rounded-2xl border border-border-button-default",
+    "relative flex w-full gap-3 overflow-hidden",
+    "rounded-xl border border-border-button-default",
     "bg-background-primary-default shadow-dropdown",
   ].join(" "),
-  visual: "relative flex size-10 shrink-0 items-center justify-center rounded-full",
-  icon: "size-5",
-  content: "flex min-w-0 flex-1 flex-col gap-1",
+  visual: "relative flex size-8 shrink-0 items-center justify-center rounded-full",
+  icon: "size-4",
+  content: "flex min-w-0 flex-1 flex-col gap-0.5",
   header: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5",
-  title: "text-body-medium text-text-primary",
-  timestamp: "text-body-regular text-text-tertiary",
-  description: "text-body-regular text-text-secondary",
+  title: "text-xs font-medium text-text-primary",
+  timestamp: "text-xs text-text-tertiary",
+  description: "text-xs text-text-secondary",
   actions: "mt-1.5 flex flex-wrap items-center gap-2",
-  close: "absolute top-3 end-3",
+  close: "absolute end-3",
   status: {
     neutral: "bg-background-tertiary-default text-text-secondary",
     information:
@@ -286,7 +286,13 @@ export function Notification({
             filter: "blur(3px)",
             transition: { duration: 0.18, ease: "easeOut" },
           }}
-          className={cx(styles.card, className)}
+          className={cx(
+            styles.card,
+            description || actions?.length
+              ? "items-start p-4 pe-11"
+              : "items-center px-3.5 py-3 pe-10",
+            className
+          )}
           {...props}
         >
           {avatar ? (
@@ -325,7 +331,10 @@ export function Notification({
               size="xs"
               aria-label={closeLabel}
               onClick={() => setDismissed(true)}
-              className={styles.close}
+              className={cx(
+                styles.close,
+                description || actions?.length ? "top-3" : "top-1/2 -translate-y-1/2"
+              )}
             />
           ) : null}
 
@@ -333,7 +342,10 @@ export function Notification({
             <span
               ref={barRef}
               aria-hidden
-              className="absolute inset-x-0 bottom-0 h-[3px] origin-left rtl:origin-right bg-accent-600"
+              className={cx(
+                "absolute inset-x-0 bottom-0 h-[2.5px] origin-left rtl:origin-right",
+                status === "error" ? "bg-red-500" : "bg-accent-600"
+              )}
             />
           ) : null}
         </motion.div>
