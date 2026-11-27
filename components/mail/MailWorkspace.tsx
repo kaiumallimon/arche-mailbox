@@ -18,7 +18,6 @@ import {
   buildReplyOrForwardInitial,
   type ComposerInitialState,
 } from "@/components/mail/ComposerModal";
-import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { SearchField } from "@/components/base/search-field/search-field";
 import { Button } from "@/components/base/buttons/button";
 import { Skeleton } from "@/components/base/skeleton/skeleton";
@@ -392,8 +391,6 @@ export function MailWorkspace({
                 <span className="hidden sm:inline">{syncing ? "Syncing…" : "Sync"}</span>
               </span>
             </Button>
-
-            <ThemeToggle appearance="segmented" size="small" />
           </div>
         </header>
 
