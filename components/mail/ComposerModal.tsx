@@ -15,6 +15,7 @@ import {
   Trash2,
   Check,
 } from "lucide-react";
+import { Select, SelectItem } from "@/components/base/select/select";
 import type { EmailAccountPublic, EmailMessageDetail } from "@/types/mail";
 
 export interface ComposerInitialState {
@@ -317,25 +318,26 @@ export function ComposerModal({
               <label className="w-14 shrink-0 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">
                 From
               </label>
-              <select
-                value={accountId}
-                onChange={(e) => {
-                  setAccountId(Number(e.target.value));
-                  scheduleAutosave();
+              <Select
+                aria-label="From account"
+                size="sm"
+                className="flex-1 min-w-0"
+                triggerClassName="border-0 bg-transparent shadow-none hover:bg-background-secondary-hover focus-visible:ring-0 focus-visible:ring-offset-0 px-1.5 py-1"
+                selectedKey={enabledAccounts.length === 0 ? "0" : String(accountId)}
+                onSelectionChange={(key) => {
+                  if (key && key !== "0") {
+                    setAccountId(Number(key));
+                    scheduleAutosave();
+                  }
                 }}
-                className="flex-1 bg-transparent text-sm text-[var(--text-primary)] py-0.5"
               >
-                {enabledAccounts.length === 0 && <option value={0}>No enabled accounts</option>}
+                {enabledAccounts.length === 0 && <SelectItem id="0">No enabled accounts</SelectItem>}
                 {enabledAccounts.map((acc) => (
-                  <option
-                    key={acc.id}
-                    value={acc.id}
-                    className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                  >
+                  <SelectItem key={acc.id} id={String(acc.id)}>
                     {acc.displayName} &lt;{acc.emailAddress}&gt;
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="flex items-center gap-3 py-2">
@@ -350,7 +352,7 @@ export function ComposerModal({
                   scheduleAutosave();
                 }}
                 placeholder="recipient@example.com, ..."
-                className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="flex-1 border-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
               />
               {!showCcBcc && (
                 <button
@@ -377,7 +379,7 @@ export function ComposerModal({
                       scheduleAutosave();
                     }}
                     placeholder="cc@example.com"
-                    className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="flex-1 border-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
                   />
                 </div>
                 <div className="flex items-center gap-3 py-2">
@@ -392,7 +394,7 @@ export function ComposerModal({
                       scheduleAutosave();
                     }}
                     placeholder="bcc@example.com"
-                    className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="flex-1 border-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
                   />
                 </div>
               </>
@@ -410,7 +412,7 @@ export function ComposerModal({
                   scheduleAutosave();
                 }}
                 placeholder="Subject"
-                className="flex-1 bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="flex-1 border-0 bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
               />
             </div>
           </div>
