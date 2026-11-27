@@ -5,6 +5,7 @@ import { getAuthUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { MailWorkspace } from "@/components/mail/MailWorkspace";
+import { WorkspaceSkeleton } from "@/components/mail/WorkspaceSkeleton";
 import type { UserPreferences } from "@/types/mail";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ export default async function HomePage() {
       };
 
   return (
-    <Suspense fallback={<div className="p-8 text-xs">Loading workspace…</div>}>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <MailWorkspace
         initialUser={{ id: user.id, email: user.email, name: user.name }}
         initialPreferences={initialPreferences}
