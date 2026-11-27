@@ -228,11 +228,10 @@ export default function LoginPage() {
             {/* Footer Notice */}
             <div
               className={cx(
-                "mt-8 pt-5 border-t flex items-center justify-center gap-2 text-center relative z-10",
+                "mt-8 pt-5 border-t flex items-center justify-center text-center relative z-10",
                 isDark ? "border-white/10" : "border-border-button-default"
               )}
             >
-              <RiLockLine className="w-3.5 h-3.5 text-accent-500 shrink-0" aria-hidden />
               <p className="text-[12px] text-text-tertiary whitespace-nowrap">
                 Private multi-inbox workspace · Authorized access only.
               </p>
