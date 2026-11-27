@@ -469,7 +469,7 @@ export function MailWorkspace({
           <div
             className={`${
               selectedId !== null ? "hidden lg:flex" : "flex"
-            } w-full lg:w-[380px] xl:w-[420px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-background-primary-default h-full`}
+            } w-full lg:w-[380px] xl:w-[420px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-background-secondary-default h-full`}
           >
             {/* List Header */}
             <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between bg-background-secondary-default shrink-0">
