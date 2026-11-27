@@ -243,10 +243,45 @@ export function MailWorkspace({
     };
   }, [runSilentSync]);
 
-  async function openMessage(msg: EmailMessageMeta, allowRemote = false) {
+  const detailCacheRef = useRef<Map<number, EmailMessageDetail>>(new Map());
+  const prefetchingIdsRef = useRef<Set<number>>(new Set());
+
+  const prefetchMessage = useCallback((id: number) => {
+    if (detailCacheRef.current.has(id) || prefetchingIdsRef.current.has(id)) return;
+    prefetchingIdsRef.current.add(id);
+    void fetch(`/api/messages/${id}?prefetch=true`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.message) {
+          detailCacheRef.current.set(id, data.message);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        prefetchingIdsRef.current.delete(id);
+      });
+  }, []);
+
+  const openMessage = useCallback(async (msg: EmailMessageMeta, allowRemote = false) => {
     setSelectedId(msg.id);
-    setLoadingDetail(true);
     setDetailError(null);
+
+    if (!allowRemote) {
+      const cached = detailCacheRef.current.get(msg.id);
+      if (cached) {
+        setSelectedDetail(cached);
+        setLoadingDetail(false);
+        if (!msg.isRead) {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === msg.id ? { ...m, isRead: true } : m))
+          );
+          void fetch(`/api/messages/${msg.id}`).then(() => loadAccountsAndFolders());
+        }
+        return;
+      }
+    }
+
+    setLoadingDetail(true);
     try {
       const url = allowRemote
         ? `/api/messages/${msg.id}?allowRemote=true`
@@ -257,6 +292,9 @@ export function MailWorkspace({
         setDetailError(data.error || "Failed to load message");
         setSelectedDetail(null);
         return;
+      }
+      if (!allowRemote) {
+        detailCacheRef.current.set(msg.id, data.message);
       }
       setSelectedDetail(data.message);
       // Mark read locally in list
@@ -271,7 +309,7 @@ export function MailWorkspace({
     } finally {
       setLoadingDetail(false);
     }
-  }
+  }, [loadAccountsAndFolders]);
 
   async function handleSync() {
     if (syncing) return;
@@ -618,6 +656,7 @@ export function MailWorkspace({
                       <div
                         key={msg.id}
                         onClick={() => openMessage(msg)}
+                        onMouseEnter={() => prefetchMessage(msg.id)}
                         className={`px-4 ${densityPadding} border-b border-[var(--border-hairline)] cursor-pointer transition-colors ${
                           active
                             ? "bg-[var(--bg-surface-tinted)]"

@@ -65,6 +65,7 @@ export async function GET(
   }
 
   const allowRemote = req.nextUrl.searchParams.get("allowRemote") === "true";
+  const isPrefetch = req.nextUrl.searchParams.get("prefetch") === "true";
   const prefRows = await query<RowDataPacket[]>(
     "SELECT block_remote_images FROM user_preferences WHERE user_id = ? LIMIT 1",
     [auth.user.id]
@@ -84,8 +85,8 @@ export async function GET(
       blockRemoteImages
     );
 
-    // Mark as read automatically if currently unread
-    if (!row.is_read) {
+    // Mark as read automatically if currently unread (skip on background prefetch)
+    if (!row.is_read && !isPrefetch) {
       await execute("UPDATE email_message_metadata SET is_read = 1 WHERE id = ?", [messageId]);
       await execute(
         "UPDATE email_folder_metadata SET unread_messages = GREATEST(0, unread_messages - 1) WHERE id = ?",

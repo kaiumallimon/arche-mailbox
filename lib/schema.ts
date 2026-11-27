@@ -150,6 +150,17 @@ export const SCHEMA_STATEMENTS: string[] = [
     CONSTRAINT fk_drafts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_drafts_account FOREIGN KEY (account_id) REFERENCES email_accounts(id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS email_message_bodies (
+    message_id BIGINT UNSIGNED NOT NULL,
+    raw_html MEDIUMTEXT NULL,
+    text_body MEDIUMTEXT NULL,
+    references_header TEXT NULL,
+    attachments_json JSON NULL,
+    cached_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (message_id),
+    CONSTRAINT fk_emb_message FOREIGN KEY (message_id) REFERENCES email_message_metadata(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 let schemaInitialized = false;

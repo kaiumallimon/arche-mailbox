@@ -434,6 +434,60 @@ export async function syncAccount(accountId: number): Promise<{
   }
 }
 
+interface CachedMessageBody {
+  rawHtml: string | null;
+  textBody: string | null;
+  referencesHeader: string | null;
+  attachments: EmailAttachmentMeta[];
+}
+
+const memoryBodyCache = new Map<number, CachedMessageBody>();
+let bodyTableEnsured = false;
+
+async function ensureBodyCacheTable() {
+  if (bodyTableEnsured) return;
+  await execute(
+    `CREATE TABLE IF NOT EXISTS email_message_bodies (
+      message_id BIGINT UNSIGNED NOT NULL,
+      raw_html MEDIUMTEXT NULL,
+      text_body MEDIUMTEXT NULL,
+      references_header TEXT NULL,
+      attachments_json JSON NULL,
+      cached_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (message_id),
+      CONSTRAINT fk_emb_message FOREIGN KEY (message_id) REFERENCES email_message_metadata(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+  ).catch(() => {});
+  bodyTableEnsured = true;
+}
+
+function buildDetailFromCachedBody(
+  cached: CachedMessageBody,
+  messageDbId: number,
+  blockRemoteImages: boolean
+): Partial<EmailMessageDetail> {
+  const cidMap = new Map<string, string>();
+  for (const att of cached.attachments) {
+    if (att.contentId) {
+      cidMap.set(att.contentId, `/api/messages/${messageDbId}/attachments/${att.id}`);
+    }
+  }
+  let htmlSanitized: string | null = null;
+  let hasRemoteImages = false;
+  if (cached.rawHtml) {
+    const res = sanitizeEmailHtml(cached.rawHtml, { blockRemoteImages, cidMap });
+    htmlSanitized = res.html;
+    hasRemoteImages = res.hasRemoteImages;
+  }
+  return {
+    htmlSanitized,
+    hasRemoteImages,
+    textBody: cached.textBody,
+    referencesHeader: cached.referencesHeader,
+    attachments: cached.attachments,
+  };
+}
+
 export async function fetchMessageDetail(
   accountId: number,
   folderPath: string,
@@ -441,6 +495,46 @@ export async function fetchMessageDetail(
   messageDbId: number,
   blockRemoteImages: boolean
 ): Promise<Partial<EmailMessageDetail>> {
+  const memHit = memoryBodyCache.get(messageDbId);
+  if (memHit) {
+    return buildDetailFromCachedBody(memHit, messageDbId, blockRemoteImages);
+  }
+
+  try {
+    await ensureBodyCacheTable();
+    const dbRows = await query<RowDataPacket[]>(
+      `SELECT raw_html, text_body, references_header, attachments_json
+       FROM email_message_bodies
+       WHERE message_id = ?
+       LIMIT 1`,
+      [messageDbId]
+    );
+    if (dbRows.length > 0) {
+      const r = dbRows[0];
+      let attachments: EmailAttachmentMeta[] = [];
+      if (r.attachments_json) {
+        attachments =
+          typeof r.attachments_json === "string"
+            ? JSON.parse(r.attachments_json)
+            : (r.attachments_json as EmailAttachmentMeta[]);
+      }
+      const cached: CachedMessageBody = {
+        rawHtml: r.raw_html ? String(r.raw_html) : null,
+        textBody: r.text_body ? String(r.text_body) : null,
+        referencesHeader: r.references_header ? String(r.references_header) : null,
+        attachments: Array.isArray(attachments) ? attachments : [],
+      };
+      if (memoryBodyCache.size >= 200) {
+        const firstKey = memoryBodyCache.keys().next().value;
+        if (firstKey !== undefined) memoryBodyCache.delete(firstKey);
+      }
+      memoryBodyCache.set(messageDbId, cached);
+      return buildDetailFromCachedBody(cached, messageDbId, blockRemoteImages);
+    }
+  } catch {
+    // Fall back to IMAP if cache lookup fails
+  }
+
   const { config } = await getImapConfigForAccount(accountId);
   const client = createImapClient(config);
   try {
@@ -453,14 +547,10 @@ export async function fetchMessageDetail(
       }
       const parsed: ParsedMail = await simpleParser(msg.source);
 
-      const cidMap = new Map<string, string>();
       const attachments: EmailAttachmentMeta[] = (parsed.attachments || []).map((att, idx) => {
         const attId = String(idx);
         const cid = att.contentId ? att.contentId.replace(/^<|>$/g, "") : undefined;
         const isInline = att.contentDisposition === "inline" || Boolean(cid);
-        if (cid) {
-          cidMap.set(cid, `/api/messages/${messageDbId}/attachments/${attId}`);
-        }
         return {
           id: attId,
           filename: att.filename || `attachment-${idx + 1}`,
@@ -471,25 +561,41 @@ export async function fetchMessageDetail(
         };
       });
 
-      let htmlSanitized: string | null = null;
-      let hasRemoteImages = false;
-      if (parsed.html) {
-        const res = sanitizeEmailHtml(parsed.html, { blockRemoteImages, cidMap });
-        htmlSanitized = res.html;
-        hasRemoteImages = res.hasRemoteImages;
-      }
-
       const refs = Array.isArray(parsed.references)
         ? parsed.references.join(" ")
         : parsed.references || null;
 
-      return {
-        htmlSanitized,
-        hasRemoteImages,
+      const cached: CachedMessageBody = {
+        rawHtml: parsed.html || null,
         textBody: parsed.text || null,
         referencesHeader: refs,
         attachments,
       };
+
+      if (memoryBodyCache.size >= 200) {
+        const firstKey = memoryBodyCache.keys().next().value;
+        if (firstKey !== undefined) memoryBodyCache.delete(firstKey);
+      }
+      memoryBodyCache.set(messageDbId, cached);
+
+      void execute(
+        `INSERT INTO email_message_bodies (message_id, raw_html, text_body, references_header, attachments_json)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           raw_html = VALUES(raw_html),
+           text_body = VALUES(text_body),
+           references_header = VALUES(references_header),
+           attachments_json = VALUES(attachments_json)`,
+        [
+          messageDbId,
+          cached.rawHtml,
+          cached.textBody,
+          cached.referencesHeader,
+          JSON.stringify(cached.attachments),
+        ]
+      ).catch(() => {});
+
+      return buildDetailFromCachedBody(cached, messageDbId, blockRemoteImages);
     } finally {
       lock.release();
     }
