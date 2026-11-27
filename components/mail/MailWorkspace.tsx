@@ -440,24 +440,24 @@ export function MailWorkspace({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Top Search & Action Bar */}
-        <header className="h-14 px-3 sm:px-4 border-b border-[var(--border-hairline)] bg-[var(--bg-chrome)] flex items-center justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
+        <header className="h-14 px-2.5 sm:px-4 border-b border-[var(--border-hairline)] bg-[var(--bg-chrome)] flex items-center justify-between gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-text-secondary hover:bg-background-secondary-hover cursor-pointer"
+              className="lg:hidden shrink-0 size-8 flex items-center justify-center rounded-lg text-text-secondary hover:bg-background-secondary-hover cursor-pointer"
               aria-label="Open navigation"
             >
               <Menu className="w-4 h-4" />
             </button>
 
-            <div className="flex-1 max-w-md">
+            <div className="flex-1 min-w-0 max-w-md">
               <SearchField
                 aria-label="Search messages"
-                placeholder="Search sender, recipient, subject, or content…"
+                placeholder="Search mail…"
                 size="small"
                 shape="rounded"
-                fieldClassName="[&_input]:!text-xs"
+                fieldClassName="[&_input]:!text-xs min-w-0"
                 value={searchInput}
                 onChange={(val) => {
                   setSearchInput(val);
@@ -474,13 +474,14 @@ export function MailWorkspace({
             <button
               type="button"
               onClick={() => setShowFilters((f) => !f)}
-              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+              aria-label="Toggle filters"
+              className={`shrink-0 inline-flex items-center justify-center gap-1.5 size-8 sm:w-auto sm:px-2.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 showFilters || filterUnread || filterStarred || filterAccountId || filterDateFrom
                   ? "border-accent-500 bg-background-secondary-default text-accent-500"
                   : "border-[var(--border-hairline)] text-text-secondary hover:bg-background-secondary-hover"
               }`}
             >
-              <Filter className="w-3.5 h-3.5" />
+              <Filter className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Filter</span>
             </button>
           </div>
@@ -492,10 +493,10 @@ export function MailWorkspace({
               disabled={syncing}
               onClick={handleSync}
               title="Synchronize mailboxes now"
-              className="h-8 px-2.5 rounded-lg text-xs"
+              className="size-8 p-0 sm:w-auto sm:px-2.5 rounded-lg text-xs justify-center"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+              <span className="inline-flex items-center justify-center gap-1.5">
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${syncing ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">{syncing ? "Syncing…" : "Sync"}</span>
               </span>
             </Button>
