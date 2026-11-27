@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RiMailLine, RiLockLine, RiArrowRightLine } from "@remixicon/react";
+import { RiMailLine, RiLockLine, RiArrowRightLine, RiEyeLine, RiEyeOffLine } from "@remixicon/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle, useThemeMode } from "@/components/application/theme/theme-toggle";
 import { GradientASCII } from "@/components/ui/GradientASCII";
@@ -18,6 +18,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const darkColors = ["#00F5A0", "#00D68B", "#0B2924", "#080C0B"];
@@ -193,12 +194,26 @@ export default function LoginPage() {
               <div className="flex flex-col gap-1.5">
                 <Input
                   name="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   label="Password"
                   placeholder="••••••••••••"
                   value={password}
                   onChange={setPassword}
                   leadingIcon={RiLockLine}
+                  trailingAddon={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="text-foreground-icon-tertiary hover:text-foreground-icon-primary transition-colors cursor-pointer flex items-center justify-center p-0.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                    >
+                      {showPassword ? (
+                        <RiEyeOffLine className="size-4" aria-hidden />
+                      ) : (
+                        <RiEyeLine className="size-4" aria-hidden />
+                      )}
+                    </button>
+                  }
                   autoComplete="current-password"
                   isRequired
                   className="w-full"
