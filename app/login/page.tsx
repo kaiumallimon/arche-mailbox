@@ -2,22 +2,21 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RiMailLine, RiLockLine, RiArrowRightLine, RiErrorWarningLine } from "@remixicon/react";
+import { RiMailLine, RiLockLine, RiArrowRightLine } from "@remixicon/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { Input } from "@/components/base/input/input";
 import { Button } from "@/components/base/buttons/button";
+import { toast } from "@/components/base/toast/toast";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
@@ -27,13 +26,13 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Authentication failed");
+        toast.error(data.error || "Authentication failed");
         return;
       }
       router.push("/");
       router.refresh();
     } catch {
-      setError("Network error while signing in");
+      toast.error("Network error while signing in");
     } finally {
       setLoading(false);
     }
@@ -68,13 +67,6 @@ export default function LoginPage() {
           style={{ "--autofill-bg": "var(--bg-app)" } as React.CSSProperties}
           className="bg-background-primary-default border border-[var(--border-hairline)] rounded-2xl p-6 shadow-xs space-y-4"
         >
-          {error && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-600 dark:text-red-400">
-              <RiErrorWarningLine className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
           <Input
             label="Workspace Email"
             type="email"

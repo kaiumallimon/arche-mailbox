@@ -24,6 +24,7 @@ import { ThemeToggle, applyThemeWithTransition } from "@/components/application/
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { Switch } from "@/components/base/switch/switch";
 import { Button } from "@/components/base/buttons/button";
+import { toast as notify } from "@/components/base/toast/toast";
 import type {
   EmailAccountPublic,
   SecurityMode,
@@ -117,7 +118,6 @@ export function SettingsModal({
   const [accounts, setAccounts] = useState<EmailAccountPublic[]>([]);
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [loadingAccounts, setLoadingAccounts] = useState(true);
-  const [toast, setToast] = useState<string | null>(null);
 
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [form, setForm] = useState<AccountFormState>({
@@ -170,9 +170,9 @@ export function SettingsModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, accountModalOpen, onClose]);
 
-  function showToast(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3500);
+  function showToast(msg: string, isError = false) {
+    if (isError) notify.error(msg);
+    else notify.success(msg);
   }
 
   const loadAccounts = useCallback(async () => {
@@ -1290,12 +1290,6 @@ export function SettingsModal({
               </div>
             </form>
           </div>
-        </div>
-      )}
-
-      {toast && (
-        <div className="fixed bottom-4 right-4 z-[70] px-4 py-2.5 rounded-lg bg-[#123D35] text-white dark:bg-[#00F5A0] dark:text-[#080C0B] text-xs font-medium shadow-lg">
-          {toast}
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
+import { Toaster } from "@/components/base/toast/toast";
 import "@/styles/globals.css";
 
 const inter = Inter({
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="h-full overflow-hidden bg-background-primary-default text-text-primary selection:bg-[#00F5A0] selection:text-[#080C0B]">
         {children}
+        <Toaster />
       </body>
     </html>
   );
