@@ -472,7 +472,7 @@ export function MailWorkspace({
             } w-full lg:w-[380px] xl:w-[420px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-background-secondary-default h-full`}
           >
             {/* List Header */}
-            <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between bg-background-secondary-default shrink-0">
+            <div className="h-11 px-4 border-b border-[var(--border-hairline)] flex items-center justify-between bg-background-secondary-default shrink-0">
               <div className="min-w-0">
                 <h2 className="font-heading font-bold text-sm text-[var(--text-primary)] truncate">
                   {currentViewTitle}
