@@ -429,9 +429,9 @@ export function MailWorkspace({
             <button
               type="button"
               onClick={() => setFilterUnread((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-[10px] border cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-2lg border shadow-xs text-body-2-medium cursor-pointer transition-colors ${
                 filterUnread
-                  ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-medium"
+                  ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0]"
                   : "border-border-button-default bg-background-primary-default text-[var(--text-secondary)] hover:bg-background-secondary-hover"
               }`}
             >
@@ -441,9 +441,9 @@ export function MailWorkspace({
             <button
               type="button"
               onClick={() => setFilterStarred((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-[10px] border cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-2lg border shadow-xs text-body-2-medium cursor-pointer transition-colors ${
                 filterStarred
-                  ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-medium"
+                  ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0]"
                   : "border-border-button-default bg-background-primary-default text-[var(--text-secondary)] hover:bg-background-secondary-hover"
               }`}
             >
@@ -452,6 +452,8 @@ export function MailWorkspace({
 
             <DatePicker
               aria-label="From date"
+              size="sm"
+              placeholder="From date"
               value={filterDateFrom ? parseDate(filterDateFrom) : null}
               onChange={(val) => setFilterDateFrom(val ? val.toString() : "")}
             />

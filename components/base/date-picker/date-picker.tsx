@@ -48,6 +48,8 @@ export interface DatePickerProps {
   defaultValue?: CalendarDate | null;
   onChange?: (value: CalendarDate | null) => void;
   isDisabled?: boolean;
+  size?: "sm" | "md";
+  placeholder?: string;
   className?: string;
   "aria-label"?: string;
   /** Anchor the popover to an external element instead of DatePicker's own
@@ -63,6 +65,8 @@ export function DatePicker({
   defaultValue = null,
   onChange,
   isDisabled,
+  size = "md",
+  placeholder = "Select date",
   className,
   "aria-label": ariaLabel = "Date",
   triggerRef: externalTriggerRef,
@@ -126,11 +130,26 @@ export function DatePicker({
           type="button"
           disabled={isDisabled}
           onClick={() => openChange(!isOpen)}
-          className={cx(triggerButtonClassName, className)}
+          className={cx(
+            triggerButtonClassName,
+            size === "sm" && "gap-1 px-[7px] py-1",
+            className,
+          )}
         >
-          <RiCalendarLine className="size-5 shrink-0 text-foreground-icon-primary" aria-hidden />
-          <span className="flex items-center justify-center whitespace-nowrap px-1 text-body-medium text-text-primary">
-            {committedValue ? formatTriggerDate(committedValue, locale) : "Select date"}
+          <RiCalendarLine
+            className={cx(
+              "shrink-0 text-foreground-icon-primary",
+              size === "sm" ? "size-3.5" : "size-5",
+            )}
+            aria-hidden
+          />
+          <span
+            className={cx(
+              "flex items-center justify-center whitespace-nowrap text-text-primary",
+              size === "sm" ? "px-0.5 text-body-2-medium" : "px-1 text-body-medium",
+            )}
+          >
+            {committedValue ? formatTriggerDate(committedValue, locale) : placeholder}
           </span>
         </button>
       )}
@@ -164,9 +183,10 @@ export function DatePicker({
                     )}
                   </AnimatePresence>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <Button
                     variant="secondary"
+                    size={size === "sm" ? "small" : "medium"}
                     onClick={() => {
                       setPendingValue(committedValue);
                       setIsOpen(false);
@@ -174,7 +194,11 @@ export function DatePicker({
                   >
                     Cancel
                   </Button>
-                  <Button onClick={() => commit(pendingValue)} disabled={!pendingValue}>
+                  <Button
+                    size={size === "sm" ? "small" : "medium"}
+                    onClick={() => commit(pendingValue)}
+                    disabled={!pendingValue}
+                  >
                     Apply
                   </Button>
                 </div>
