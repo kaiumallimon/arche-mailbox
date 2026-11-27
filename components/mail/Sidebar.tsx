@@ -669,18 +669,26 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Flush Full-Height Sidebar */}
-      <aside className="hidden lg:block shrink-0 h-full">
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Single Responsive Sidebar (Desktop Flush + Mobile Sheet) */}
+      <aside
+        className={cx(
+          "shrink-0 h-full",
+          mobileOpen
+            ? "fixed inset-y-0 start-0 z-40 flex shadow-2xl lg:static lg:shadow-none"
+            : "hidden lg:block"
+        )}
+      >
         {sidebarContent}
       </aside>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
-          <div className="h-full shadow-2xl">{sidebarContent}</div>
-          <div className="flex-1 bg-black/40" onClick={onCloseMobile} />
-        </div>
-      )}
     </>
   );
 }
