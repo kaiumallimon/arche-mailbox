@@ -358,14 +358,14 @@ export function ThemeToggle({
           });
         }}
         className={cx(
-          "flex size-9 cursor-pointer items-center justify-center rounded-2lg",
-          "text-foreground-icon-secondary transition-colors duration-150 ease",
-          "hover:bg-background-secondary-hover hover:text-foreground-icon-primary",
+          "flex size-9 cursor-pointer items-center justify-center rounded-lg",
+          "text-[var(--text-secondary)] transition-colors duration-150 ease",
+          "hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]",
           "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           className,
         )}
       >
-        <Icon className="size-5" aria-hidden />
+        <Icon className="size-4" aria-hidden />
       </button>
     ));
   }
@@ -389,8 +389,8 @@ export function ThemeToggle({
       aria-label="Dark mode"
       className={({ isFocusVisible }) =>
         cx(
-          "flex w-full cursor-pointer items-center justify-between rounded-2lg p-2",
-          "transition-colors duration-150 ease hover:bg-background-secondary-hover",
+          "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2",
+          "transition-colors duration-150 ease hover:bg-[var(--bg-surface-hover)]",
           isFocusVisible && "ring-2 ring-inset ring-border-focus-ring",
           className,
         )
@@ -398,9 +398,9 @@ export function ThemeToggle({
     >
       {(state) => (
         <>
-          <span className="flex min-w-0 items-center gap-2">
-            <RiMoonLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
-            <span className="text-body-medium text-text-secondary">Dark mode</span>
+          <span className="flex min-w-0 items-center gap-2.5">
+            <RiMoonLine className="size-4 shrink-0 text-[var(--text-secondary)]" aria-hidden />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Dark mode</span>
           </span>
           <SwitchTrack state={state} size="sm" shape="pill" />
         </>
