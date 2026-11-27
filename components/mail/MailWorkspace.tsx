@@ -206,6 +206,7 @@ export function MailWorkspace({
       const data = await res.json();
       const results = (data.results || []) as Array<{
         skipped?: boolean;
+        reason?: string;
         syncedMessages?: number;
         foldersSynced?: number;
       }>;
