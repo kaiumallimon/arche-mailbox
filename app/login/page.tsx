@@ -101,8 +101,8 @@ export default function LoginPage() {
             </Button>
           </div>
 
-          <p className="pt-2 border-t border-[var(--border-hairline)] text-center font-mono text-[11px] text-text-tertiary">
-            AES-256-GCM encrypted credentials · HTTP-only session
+          <p className="pt-3 border-t border-[var(--border-hairline)] text-center text-[11px] text-text-tertiary">
+            Private multi-inbox workspace · Arche Technologies
           </p>
         </form>
       </div>
