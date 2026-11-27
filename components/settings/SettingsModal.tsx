@@ -23,6 +23,7 @@ import {
 import { ThemeToggle, applyThemeWithTransition } from "@/components/application/theme/theme-toggle";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { Switch } from "@/components/base/switch/switch";
+import { Select, SelectItem } from "@/components/base/select/select";
 import { Button } from "@/components/base/buttons/button";
 import { toast as notify } from "@/components/base/toast/toast";
 import type {
@@ -589,22 +590,24 @@ export function SettingsModal({
                           Choose which mailbox is selected when composing new emails
                         </p>
                       </div>
-                      <select
-                        value={prefs.defaultAccountId ?? ""}
-                        onChange={(e) =>
+                      <Select
+                        aria-label="Default sending account"
+                        size="sm"
+                        className="max-w-[210px]"
+                        selectedKey={prefs.defaultAccountId ? String(prefs.defaultAccountId) : "default"}
+                        onSelectionChange={(key) =>
                           savePreferences({
-                            defaultAccountId: e.target.value ? Number(e.target.value) : null,
+                            defaultAccountId: key && key !== "default" ? Number(key) : null,
                           })
                         }
-                        className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs max-w-[210px]"
                       >
-                        <option value="">Account marked Default</option>
+                        <SelectItem id="default">Account marked Default</SelectItem>
                         {accounts.map((a) => (
-                          <option key={a.id} value={a.id}>
+                          <SelectItem key={a.id} id={String(a.id)}>
                             {a.emailAddress}
-                          </option>
+                          </SelectItem>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     <div className="px-4 py-3.5 flex items-center justify-between gap-4">
@@ -614,19 +617,21 @@ export function SettingsModal({
                           Adjust vertical spacing in the Unified Inbox list
                         </p>
                       </div>
-                      <select
-                        value={prefs.density}
-                        onChange={(e) =>
+                      <Select
+                        aria-label="Message density"
+                        size="sm"
+                        selectedKey={prefs.density}
+                        onSelectionChange={(key) =>
+                          key &&
                           savePreferences({
-                            density: e.target.value as UserPreferences["density"],
+                            density: String(key) as UserPreferences["density"],
                           })
                         }
-                        className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                       >
-                        <option value="compact">Compact</option>
-                        <option value="comfortable">Comfortable</option>
-                        <option value="spacious">Spacious</option>
-                      </select>
+                        <SelectItem id="compact">Compact</SelectItem>
+                        <SelectItem id="comfortable">Comfortable</SelectItem>
+                        <SelectItem id="spacious">Spacious</SelectItem>
+                      </Select>
                     </div>
 
                     <div className="px-4 py-3.5 flex items-center justify-between gap-4">
@@ -849,19 +854,20 @@ export function SettingsModal({
                         Minimum 5 minutes on Namecheap Stellar shared hosting
                       </p>
                     </div>
-                    <select
-                      value={prefs.syncIntervalMinutes}
-                      onChange={(e) =>
-                        savePreferences({ syncIntervalMinutes: Number(e.target.value) })
+                    <Select
+                      aria-label="Synchronization interval"
+                      size="sm"
+                      selectedKey={String(prefs.syncIntervalMinutes)}
+                      onSelectionChange={(key) =>
+                        key && savePreferences({ syncIntervalMinutes: Number(key) })
                       }
-                      className="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs"
                     >
-                      <option value={5}>Every 5 min</option>
-                      <option value={10}>Every 10 min</option>
-                      <option value={15}>Every 15 min</option>
-                      <option value={30}>Every 30 min</option>
-                      <option value={60}>Hourly</option>
-                    </select>
+                      <SelectItem id="5">Every 5 min</SelectItem>
+                      <SelectItem id="10">Every 10 min</SelectItem>
+                      <SelectItem id="15">Every 15 min</SelectItem>
+                      <SelectItem id="30">Every 30 min</SelectItem>
+                      <SelectItem id="60">Hourly</SelectItem>
+                    </Select>
                   </div>
                 </div>
 
@@ -1167,17 +1173,18 @@ export function SettingsModal({
                     onChange={(e) => setForm((f) => ({ ...f, imapPort: Number(e.target.value) }))}
                     className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] font-mono"
                   />
-                  <select
-                    value={form.imapSecurity}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, imapSecurity: e.target.value as SecurityMode }))
+                  <Select
+                    aria-label="IMAP Security"
+                    size="sm"
+                    selectedKey={form.imapSecurity}
+                    onSelectionChange={(key) =>
+                      key && setForm((f) => ({ ...f, imapSecurity: String(key) as SecurityMode }))
                     }
-                    className="px-2.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)]"
                   >
-                    <option value="ssl">SSL/TLS</option>
-                    <option value="starttls">STARTTLS</option>
-                    <option value="none">None</option>
-                  </select>
+                    <SelectItem id="ssl">SSL/TLS</SelectItem>
+                    <SelectItem id="starttls">STARTTLS</SelectItem>
+                    <SelectItem id="none">None</SelectItem>
+                  </Select>
                 </div>
               </div>
 
@@ -1201,17 +1208,18 @@ export function SettingsModal({
                     onChange={(e) => setForm((f) => ({ ...f, smtpPort: Number(e.target.value) }))}
                     className="px-3 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)] font-mono"
                   />
-                  <select
-                    value={form.smtpSecurity}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, smtpSecurity: e.target.value as SecurityMode }))
+                  <Select
+                    aria-label="SMTP Security"
+                    size="sm"
+                    selectedKey={form.smtpSecurity}
+                    onSelectionChange={(key) =>
+                      key && setForm((f) => ({ ...f, smtpSecurity: String(key) as SecurityMode }))
                     }
-                    className="px-2.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-app)]"
                   >
-                    <option value="ssl">SSL/TLS</option>
-                    <option value="starttls">STARTTLS</option>
-                    <option value="none">None</option>
-                  </select>
+                    <SelectItem id="ssl">SSL/TLS</SelectItem>
+                    <SelectItem id="starttls">STARTTLS</SelectItem>
+                    <SelectItem id="none">None</SelectItem>
+                  </Select>
                 </div>
                 <label className="inline-flex items-center gap-2 pt-1 cursor-pointer">
                   <input
