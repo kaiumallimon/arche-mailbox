@@ -1092,7 +1092,7 @@ input[type="search"]::-webkit-search-cancel-button {
   --bg-app: var(--color-background-secondary-default);
   --bg-surface: var(--color-background-primary-default);
   --bg-chrome: var(--color-background-secondary-default);
-  --bg-body: var(--color-background-secondary-default);
+  --bg-body: #121212;
   --bg-surface-tinted: #15221f;
   --bg-surface-hover: var(--color-background-secondary-hover);
   --text-primary: var(--color-text-primary);
