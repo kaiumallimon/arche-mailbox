@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Menu,
@@ -140,8 +140,8 @@ export function MailWorkspace({
   }, [router]);
 
   const loadMessages = useCallback(
-    async (targetPage = 1, append = false) => {
-      setLoadingList(true);
+    async (targetPage = 1, append = false, silent = false) => {
+      if (!silent) setLoadingList(true);
       try {
         const params = new URLSearchParams();
         params.set("page", String(targetPage));
@@ -177,7 +177,7 @@ export function MailWorkspace({
           setPage(targetPage);
         }
       } finally {
-        setLoadingList(false);
+        if (!silent) setLoadingList(false);
       }
     },
     [selection, filterAccountId, filterUnread, filterStarred, filterDateFrom, searchQuery, router]
@@ -190,6 +190,56 @@ export function MailWorkspace({
   useEffect(() => {
     loadMessages(1, false);
   }, [loadMessages]);
+
+  const bgSyncInFlightRef = useRef(false);
+  const runSilentSync = useCallback(async () => {
+    if (bgSyncInFlightRef.current || syncing) return;
+    if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+    bgSyncInFlightRef.current = true;
+    try {
+      const res = await fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: false }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const results = (data.results || []) as Array<{
+        skipped?: boolean;
+        syncedMessages?: number;
+        syncedFolders?: number;
+      }>;
+      const hasUpdates = results.some(
+        (r) => !r.skipped && ((r.syncedMessages || 0) > 0 || (r.syncedFolders || 0) > 0)
+      );
+      if (hasUpdates) {
+        await Promise.all([loadAccountsAndFolders(), loadMessages(1, false, true)]);
+      }
+    } catch {
+      // ignore transient background poll errors
+    } finally {
+      bgSyncInFlightRef.current = false;
+    }
+  }, [syncing, loadAccountsAndFolders, loadMessages]);
+
+  useEffect(() => {
+    void runSilentSync();
+    const intervalId = window.setInterval(() => {
+      void runSilentSync();
+    }, 30_000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === "visible") {
+        void runSilentSync();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [runSilentSync]);
 
   async function openMessage(msg: EmailMessageMeta, allowRemote = false) {
     setSelectedId(msg.id);
