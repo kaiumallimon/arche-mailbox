@@ -301,7 +301,7 @@ export function Sidebar({
                 </button>
               </div>
             ) : (
-              <div className="space-y-1">
+              <div className="space-y-2.5">
                 {accounts
                   .filter((a) => a.isEnabled)
                   .map((acc) => {
@@ -313,33 +313,39 @@ export function Sidebar({
                         : "green";
 
                     return (
-                      <div key={acc.id} className="space-y-0.5">
+                      <div key={acc.id} className="space-y-1">
                         <button
                           type="button"
                           onClick={() => toggleAccount(acc.id)}
-                          className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
                         >
                           <span className="flex items-center gap-2 min-w-0">
-                            {isOpen ? (
-                              <RiArrowDownSLine className="size-3.5 shrink-0 text-[var(--text-muted)]" />
-                            ) : (
-                              <RiArrowRightSLine className="size-3.5 shrink-0 text-[var(--text-muted)]" />
-                            )}
                             <StatusDot color={dotColor} />
                             <span className="truncate font-medium">{acc.emailAddress}</span>
                           </span>
+                          {isOpen ? (
+                            <RiArrowDownSLine className="size-3.5 shrink-0 text-[var(--text-muted)]" />
+                          ) : (
+                            <RiArrowRightSLine className="size-3.5 shrink-0 text-[var(--text-muted)]" />
+                          )}
                         </button>
 
                         {isOpen && (
-                          <div className="pl-4 space-y-0.5">
+                          <div className="ms-3.5 ps-2.5 border-s border-[var(--border-hairline)] space-y-0.5">
                             {accFolders.length === 0 ? (
-                              <p className="px-2.5 py-1 text-[11px] text-[var(--text-muted)] italic">
-                                Syncing folders…
+                              <p className="px-2.5 py-1 text-[11px] text-[var(--text-muted)]">
+                                {acc.lastSyncStatus === "error" ? "Sync failed" : "Syncing folders…"}
                               </p>
                             ) : (
                               accFolders.map((folder) => {
                                 const active =
                                   selection.type === "folder" && selection.folderId === folder.id;
+                                const displayName =
+                                  folder.name.toUpperCase() === "INBOX"
+                                    ? "Inbox"
+                                    : folder.name === folder.name.toLowerCase()
+                                      ? folder.name.charAt(0).toUpperCase() + folder.name.slice(1)
+                                      : folder.name;
                                 return (
                                   <button
                                     key={folder.id}
@@ -355,15 +361,15 @@ export function Sidebar({
                                       onCloseMobile();
                                     }}
                                     className={cx(
-                                      "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer",
+                                      "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer",
                                       active
                                         ? "bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-semibold"
                                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                                     )}
                                   >
-                                    <span className="flex items-center gap-2 min-w-0">
+                                    <span className="flex items-center gap-2.5 min-w-0">
                                       <FolderIcon specialUse={folder.specialUse} />
-                                      <span className="truncate">{folder.name}</span>
+                                      <span className="truncate">{displayName}</span>
                                     </span>
                                     {folder.unreadMessages > 0 && (
                                       <Counter color="neutral">{folder.unreadMessages}</Counter>
