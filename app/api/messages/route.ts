@@ -78,12 +78,26 @@ export async function GET(req: NextRequest) {
     where.push("m.is_starred = 1");
   }
   if (dateFrom) {
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(dateFrom)
+      ? (() => {
+          const [y, m, d] = dateFrom.split("-").map(Number);
+          return new Date(y, m - 1, d, 0, 0, 0, 0);
+        })()
+      : new Date(dateFrom);
     where.push("m.date_received >= ?");
-    params.push(new Date(dateFrom));
+    params.push(start);
   }
   if (dateTo) {
-    const end = new Date(dateTo);
-    end.setHours(23, 59, 59, 999);
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(dateTo)
+      ? (() => {
+          const [y, m, d] = dateTo.split("-").map(Number);
+          return new Date(y, m - 1, d, 23, 59, 59, 999);
+        })()
+      : (() => {
+          const d = new Date(dateTo);
+          d.setHours(23, 59, 59, 999);
+          return d;
+        })();
     where.push("m.date_received <= ?");
     params.push(end);
   }

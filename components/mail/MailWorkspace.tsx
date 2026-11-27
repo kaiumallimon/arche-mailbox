@@ -19,6 +19,9 @@ import {
   type ComposerInitialState,
 } from "@/components/mail/ComposerModal";
 import { SearchField } from "@/components/base/search-field/search-field";
+import { Select, SelectItem } from "@/components/base/select/select";
+import { DatePicker } from "@/components/base/date-picker/date-picker";
+import { parseDate } from "@internationalized/date";
 import { Button } from "@/components/base/buttons/button";
 import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { toast as notify } from "@/components/base/toast/toast";
@@ -145,7 +148,12 @@ export function MailWorkspace({
         }
         if (filterUnread) params.set("unread", "true");
         if (filterStarred) params.set("starred", "true");
-        if (filterDateFrom) params.set("dateFrom", filterDateFrom);
+        if (filterDateFrom) {
+          const [y, m, d] = filterDateFrom.split("-").map(Number);
+          if (y && m && d) {
+            params.set("dateFrom", new Date(y, m - 1, d, 0, 0, 0, 0).toISOString());
+          }
+        }
         if (searchQuery) params.set("q", searchQuery);
 
         const res = await fetch(`/api/messages?${params.toString()}`);
@@ -399,29 +407,32 @@ export function MailWorkspace({
         {showFilters && (
           <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-app)] flex flex-wrap items-center gap-2.5 text-xs">
             {selection.type === "view" && (
-              <select
-                value={filterAccountId}
-                onChange={(e) => setFilterAccountId(e.target.value ? Number(e.target.value) : "")}
-                className="px-2.5 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+              <Select
+                aria-label="Filter by account"
+                size="sm"
+                selectedKey={filterAccountId ? String(filterAccountId) : "all"}
+                onSelectionChange={(key) =>
+                  setFilterAccountId(key && key !== "all" ? Number(key) : "")
+                }
               >
-                <option value="">All accounts</option>
+                <SelectItem id="all">All accounts</SelectItem>
                 {accounts
                   .filter((a) => a.isEnabled)
                   .map((a) => (
-                    <option key={a.id} value={a.id}>
+                    <SelectItem key={a.id} id={String(a.id)}>
                       {a.emailAddress}
-                    </option>
+                    </SelectItem>
                   ))}
-              </select>
+              </Select>
             )}
 
             <button
               type="button"
               onClick={() => setFilterUnread((v) => !v)}
-              className={`px-2.5 py-1 rounded-md border cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[10px] border cursor-pointer transition-colors ${
                 filterUnread
                   ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-medium"
-                  : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  : "border-border-button-default bg-background-primary-default text-[var(--text-secondary)] hover:bg-background-secondary-hover"
               }`}
             >
               Unread only
@@ -430,21 +441,19 @@ export function MailWorkspace({
             <button
               type="button"
               onClick={() => setFilterStarred((v) => !v)}
-              className={`px-2.5 py-1 rounded-md border cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-[10px] border cursor-pointer transition-colors ${
                 filterStarred
                   ? "border-[#123D35] dark:border-[#00F5A0] bg-[var(--bg-surface-tinted)] text-[#123D35] dark:text-[#00F5A0] font-medium"
-                  : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  : "border-border-button-default bg-background-primary-default text-[var(--text-secondary)] hover:bg-background-secondary-hover"
               }`}
             >
               Starred only
             </button>
 
-            <input
-              type="date"
-              value={filterDateFrom}
-              onChange={(e) => setFilterDateFrom(e.target.value)}
-              className="px-2.5 py-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono text-[11px]"
-              title="From date"
+            <DatePicker
+              aria-label="From date"
+              value={filterDateFrom ? parseDate(filterDateFrom) : null}
+              onChange={(val) => setFilterDateFrom(val ? val.toString() : "")}
             />
 
             {(filterAccountId || filterUnread || filterStarred || filterDateFrom) && (
