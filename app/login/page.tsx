@@ -77,7 +77,6 @@ export default function LoginPage() {
           <Input
             label="Workspace Email"
             type="email"
-            isRequired
             autoComplete="email"
             leadingIcon={RiMailLine}
             value={email}
@@ -88,7 +87,6 @@ export default function LoginPage() {
           <Input
             label="Password"
             type="password"
-            isRequired
             autoComplete="current-password"
             leadingIcon={RiLockLine}
             value={password}
