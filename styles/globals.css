@@ -1136,8 +1136,8 @@ select:-webkit-autofill {
 
 /* Slim, unobtrusive scrollbar for sidebars and panels */
 .scrollbar-slim::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 3px;
+  height: 3px;
 }
 .scrollbar-slim::-webkit-scrollbar-track {
   background: transparent;
