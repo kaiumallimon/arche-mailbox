@@ -55,12 +55,12 @@ export default function LoginPage() {
             <div className="mb-3.5">
               <BrandLogo />
             </div>
-            <h1 className="font-heading text-title-1-bold tracking-tight text-text-primary">
+            <h1 className="font-heading text-lg font-bold tracking-tight text-text-primary">
               Private Email Workspace
             </h1>
-            <p className="mt-1 text-body-regular text-text-secondary">
+            <p className="mt-1 text-xs text-text-secondary">
               Sign in to manage your{" "}
-              <span className="font-serif-editorial italic text-base text-text-primary">
+              <span className="font-serif-editorial italic text-sm px-0.5 text-text-primary">
                 Arche Technologies
               </span>{" "}
               mailboxes.
@@ -95,7 +95,7 @@ export default function LoginPage() {
               variant="primary"
               disabled={loading}
               trailingIcon={RiArrowRightLine}
-              className="w-full mt-2"
+              className="w-full mt-2 !text-xs !font-semibold"
             >
               {loading ? "Signing in…" : "Enter Workspace"}
             </Button>
