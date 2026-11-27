@@ -744,7 +744,7 @@ export function LexicalEmailEditor({
       <ToolbarPlugin />
       <div
         ref={containerRef}
-        className="relative flex-1 min-h-[220px] max-h-[42vh] overflow-y-auto px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)]"
+        className="relative flex-1 min-h-[220px] overflow-y-auto scrollbar-slim px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)]"
       >
         <RichTextPlugin
           contentEditable={

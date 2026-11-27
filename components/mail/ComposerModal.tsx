@@ -253,8 +253,8 @@ export function ComposerModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4">
-      <div className="w-full sm:max-w-2xl h-[94vh] sm:h-auto sm:max-h-[88vh] flex flex-col bg-[var(--bg-surface)] border border-[var(--border-hairline)] sm:rounded-xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4 lg:p-6">
+      <div className="w-full h-[100dvh] rounded-t-2xl sm:rounded-2xl sm:max-w-3xl lg:max-w-4xl sm:h-[85vh] lg:h-[82vh] sm:max-h-[820px] lg:max-h-[860px] flex flex-col bg-[var(--bg-surface)] border-t sm:border border-[var(--border-hairline)] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-app)]">
           <div className="flex items-center gap-2.5">
