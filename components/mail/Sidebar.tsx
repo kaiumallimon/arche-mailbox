@@ -259,12 +259,17 @@ export function Sidebar({
 
       {/* Scrollable Navigation + Dynamic Mailboxes */}
       <div
-        onScroll={(e) => setScrolledTop(e.currentTarget.scrollTop > 4)}
+        onScroll={(e) => setScrolledTop(e.currentTarget.scrollTop > 2)}
+        style={{
+          maskImage: scrolledTop
+            ? "linear-gradient(to bottom, transparent 0%, black 28px, black calc(100% - 32px), transparent 100%)"
+            : "linear-gradient(to bottom, black 0%, black calc(100% - 32px), transparent 100%)",
+          WebkitMaskImage: scrolledTop
+            ? "linear-gradient(to bottom, transparent 0%, black 28px, black calc(100% - 32px), transparent 100%)"
+            : "linear-gradient(to bottom, black 0%, black calc(100% - 32px), transparent 100%)",
+        }}
         className={cx(
           "relative z-10 flex-1 overflow-y-auto scrollbar-slim space-y-5 pb-8 min-h-0",
-          scrolledTop
-            ? "[mask-image:linear-gradient(to_bottom,transparent_0%,black_20px,black_calc(100%-32px),transparent_100%)]"
-            : "[mask-image:linear-gradient(to_bottom,black_0%,black_calc(100%-32px),transparent_100%)]",
           collapsed ? "px-0" : "px-2.5"
         )}
       >
